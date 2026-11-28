@@ -7,10 +7,14 @@ import {
   PlannedExerciseItem,
   REST_PRESETS,
   SessionDraftState,
+  WORKOUT_DIFFICULTY_LABELS,
   WORKOUT_KEYS,
+  WorkoutDifficultyLevel,
+  WorkoutIntensityAnalysis,
   WorkoutSessionSummary,
   makePlanItemId,
 } from "./types";
+import { analyzeWorkoutIntensity } from "./intensity";
 import {
   PreviousExerciseReference,
   appendSetToWorkoutFile,
@@ -51,8 +55,13 @@ export class WorkoutCompanionModal extends Modal {
   private newExFieldDraft: "повторы" | "секунды" = "повторы";
   private newExUseWeightDraft = true;
   private lastRecordSetLineIndex: number | null = null;
+  private isFinishPanelOpen = false;
+  private finishAnalysis: WorkoutIntensityAnalysis | null = null;
+  private finishSelectedLevel: WorkoutDifficultyLevel = 3;
+  private finishDurationDraft = 60;
 
-private headerEl!: HTMLElement;
+  private headerEl!: HTMLElement;
+  private finishHostEl!: HTMLElement;
   private timerCardEl!: HTMLElement;
   private timerTimeEl: HTMLElement | null = null;
   private timerStatusEl: HTMLElement | null = null;
@@ -95,6 +104,7 @@ onOpen(): void {
     this.contentEl.setAttribute("tabindex", "-1");
 
     this.headerEl = this.contentEl.createDiv("my-wc-header");
+    this.finishHostEl = this.contentEl.createDiv("my-wc-finish-host");
     const workspace = this.contentEl.createDiv("my-wc-workspace");
     const leftCol = workspace.createDiv("my-wc-col-main");
     const rightCol = workspace.createDiv("my-wc-col-side");
@@ -129,6 +139,8 @@ onOpen(): void {
     this.timerFillEl = null;
     this.timerControlsEl = null;
     this.lastTimerRunning = null;
+    this.isFinishPanelOpen = false;
+    this.finishAnalysis = null;
     this.contentEl.empty();
   }
 
@@ -249,6 +261,7 @@ onOpen(): void {
 
     this.plugin.requestSaveSettings();
     this.renderHeader(todayISO, draft);
+    this.renderFinishPanel(todayISO, draft);
     this.renderTimerSection(draft);
     this.renderBody(todayISO, draft);
   }
@@ -285,46 +298,241 @@ private renderHeader(todayISO: string, draft: SessionDraftState): void {
         void this.app.workspace.openLinkText(session.path, "", false);
       };
 
+      const finishLabel = session.durationMin
+        ? session.difficulty
+          ? `${session.durationMin} мин · ${session.difficulty}/5`
+          : `${session.durationMin} мин`
+        : "Завершить";
+
       const finishBtn = right.createEl("button", {
-        cls: "my-wc-btn" + (session.durationMin ? "" : " is-subtle-cta"),
-        text: session.durationMin ? `${session.durationMin} мин` : "Завершить",
+        cls:
+          "my-wc-btn" +
+          (this.isFinishPanelOpen
+            ? " is-active"
+            : session.durationMin
+              ? ""
+              : " is-subtle-cta"),
+        text: this.isFinishPanelOpen ? "К подходам" : finishLabel,
         attr: {
           type: "button",
           title: session.durationMin
-            ? "Обновить длительность тренировки"
-            : "Зафиксировать длительность и отметить тренировку в ежедневнике",
+            ? "Изменить итог и сложность тренировки"
+            : "Оценить сложность и завершить тренировку",
         },
       });
       finishBtn.onclick = async () => {
+        if (this.isFinishPanelOpen) {
+          this.isFinishPanelOpen = false;
+          this.renderHeader(todayISO, draft);
+          this.renderFinishPanel(todayISO, draft);
+          return;
+        }
         finishBtn.disabled = true;
         try {
-          const dur = computeSessionDurationMinutes(
-            session.startStr,
-            session.durationMin,
-            session.dateISO || todayISO
-          );
-          await this.app.fileManager.processFrontMatter(
-            session.file,
-            (fm: Record<string, unknown>) => {
-              fm[WORKOUT_KEYS.durationMin] = dur;
-            }
-          );
-          await syncWorkoutHabitToDiary(
+          const dur =
+            session.durationMin && session.durationMin > 0
+              ? session.durationMin
+              : computeSessionDurationMinutes(
+                  session.startStr,
+                  session.durationMin,
+                  session.dateISO || todayISO
+                );
+          this.finishAnalysis = await analyzeWorkoutIntensity(
             this.app,
-            this.plugin.settings,
-            session.dateISO || todayISO
+            session,
+            this.allSessions,
+            dur,
+            this.plugin.programStore
           );
-          new Notice(`Тренировка завершена (${dur} мин)`);
-          await this.refreshAll();
+          this.finishDurationDraft = dur;
+          this.finishSelectedLevel =
+            session.difficulty ?? this.finishAnalysis.suggestedLevel;
+          this.isFinishPanelOpen = true;
+          this.renderHeader(todayISO, draft);
+          this.renderFinishPanel(todayISO, draft);
         } catch (err: unknown) {
           new Notice(
-            "Ошибка завершения: " +
+            "Ошибка анализа тренировки: " +
               (err instanceof Error ? err.message : String(err))
           );
           finishBtn.disabled = false;
         }
       };
     }
+  }
+
+  private renderFinishPanel(todayISO: string, draft: SessionDraftState): void {
+    this.contentEl.toggleClass("is-finishing", this.isFinishPanelOpen);
+    this.finishHostEl.empty();
+
+    if (!this.isFinishPanelOpen || !this.activeSession || !this.finishAnalysis) {
+      return;
+    }
+
+    const session = this.activeSession;
+    const analysis = this.finishAnalysis;
+    const card = this.finishHostEl.createDiv("my-wc-finish-card");
+
+    // Заголовок итога
+    const head = card.createDiv("my-wc-finish-head");
+    const headText = head.createDiv("my-wc-finish-head-text");
+    headText.createDiv({
+      cls: "my-wc-finish-title",
+      text: "Итог тренировки",
+    });
+    headText.createDiv({
+      cls: "my-wc-finish-subtitle",
+      text: analysis.reasons.join(" · "),
+    });
+
+    // Блок выбора сложности 1-5
+    const diffSection = card.createDiv("my-wc-finish-section");
+    const diffHead = diffSection.createDiv("my-wc-finish-label-row");
+    diffHead.createSpan({
+      cls: "my-wc-stepper-label",
+      text: "Оценка сложности",
+    });
+    const selectedLabelEl = diffHead.createSpan({
+      cls: "my-wc-finish-selected-label",
+      text: `${this.finishSelectedLevel} · ${WORKOUT_DIFFICULTY_LABELS[this.finishSelectedLevel]}`,
+    });
+
+    const levels: readonly WorkoutDifficultyLevel[] = [1, 2, 3, 4, 5];
+    const diffGrid = diffSection.createDiv("my-wc-diff-grid");
+    const diffBtns: HTMLButtonElement[] = [];
+
+    const updateDiffHint = (hintEl: HTMLElement) => {
+      if (this.finishSelectedLevel === analysis.suggestedLevel) {
+        hintEl.setText(`Автооценка по данным тренировки (индекс ${analysis.score}/100)`);
+      } else {
+        hintEl.setText(
+          `Своя поправка · авто было: ${analysis.suggestedLevel} (${analysis.suggestedLabel})`
+        );
+      }
+    };
+
+    const diffHintEl = diffSection.createDiv("my-wc-finish-hint");
+
+    for (const lvl of levels) {
+      const btn = diffGrid.createEl("button", {
+        cls:
+          "my-wc-diff-btn" +
+          (this.finishSelectedLevel === lvl ? " is-active" : "") +
+          (analysis.suggestedLevel === lvl ? " is-suggested" : ""),
+        attr: {
+          type: "button",
+          title: WORKOUT_DIFFICULTY_LABELS[lvl],
+        },
+      });
+      btn.createSpan({ cls: "my-wc-diff-num", text: String(lvl) });
+      btn.createSpan({
+        cls: "my-wc-diff-name",
+        text: WORKOUT_DIFFICULTY_LABELS[lvl],
+      });
+      btn.onclick = () => {
+        this.finishSelectedLevel = lvl;
+        diffBtns.forEach((b, i) => b.toggleClass("is-active", i + 1 === lvl));
+        selectedLabelEl.setText(`${lvl} · ${WORKOUT_DIFFICULTY_LABELS[lvl]}`);
+        updateDiffHint(diffHintEl);
+      };
+      diffBtns.push(btn);
+    }
+    updateDiffHint(diffHintEl);
+
+    // Длительность и рекорды
+    const metaRow = card.createDiv("my-wc-finish-meta-row");
+    const durBox = metaRow.createEl("label", { cls: "my-wc-finish-dur-box" });
+    durBox.createSpan({
+      cls: "my-wc-stepper-label",
+      text: "Длительность, мин",
+    });
+    const durInput = durBox.createEl("input", {
+      cls: "my-wc-field-input my-wc-finish-dur-input",
+      attr: {
+        type: "number",
+        inputmode: "numeric",
+        min: "1",
+        max: "600",
+        value: String(this.finishDurationDraft),
+      },
+    });
+    durInput.oninput = () => {
+      const n = Math.round(Number(durInput.value));
+      if (Number.isFinite(n) && n >= 1 && n <= 600) {
+        this.finishDurationDraft = n;
+      }
+    };
+
+    if (analysis.records.length > 0) {
+      const recBox = card.createDiv("my-wc-finish-records");
+      const recHead = recBox.createDiv("my-wc-finish-records-head");
+      const ico = recHead.createSpan("my-wc-finish-records-icon");
+      setIcon(ico, "trophy");
+      recHead.createSpan({ text: "Новые рекорды" });
+      for (const r of analysis.records) {
+        recBox.createDiv({ cls: "my-wc-finish-record-item", text: r });
+      }
+    }
+
+    // Кнопки действий
+    const actions = card.createDiv("my-wc-finish-actions");
+    const cancelBtn = actions.createEl("button", {
+      cls: "my-wc-btn",
+      text: "Отмена",
+      attr: { type: "button" },
+    });
+    cancelBtn.onclick = () => {
+      this.isFinishPanelOpen = false;
+      this.renderHeader(todayISO, draft);
+      this.renderFinishPanel(todayISO, draft);
+    };
+
+    const saveBtn = actions.createEl("button", {
+      cls: "mod-cta my-wc-primary-btn",
+      text: "Сохранить итог",
+      attr: { type: "button" },
+    });
+    saveBtn.onclick = async () => {
+      saveBtn.disabled = true;
+      try {
+        const finalDur = Math.max(1, Math.min(600, Math.round(this.finishDurationDraft || 60)));
+        const chosenLevel = this.finishSelectedLevel;
+        const chosenLabel = WORKOUT_DIFFICULTY_LABELS[chosenLevel];
+
+        await this.app.fileManager.processFrontMatter(
+          session.file,
+          (fm: Record<string, unknown>) => {
+            fm[WORKOUT_KEYS.durationMin] = finalDur;
+            fm[WORKOUT_KEYS.difficulty] = chosenLevel;
+            fm[WORKOUT_KEYS.difficultyLabel] = chosenLabel;
+            fm[WORKOUT_KEYS.totalSets] = analysis.totalSets;
+            fm[WORKOUT_KEYS.recordsCount] = analysis.records.length;
+          }
+        );
+
+        await syncWorkoutHabitToDiary(
+          this.app,
+          this.plugin.settings,
+          session.dateISO || todayISO,
+          {
+            durationMin: finalDur,
+            totalSets: analysis.totalSets,
+            difficulty: chosenLevel,
+            records: analysis.records,
+          }
+        );
+
+        this.isFinishPanelOpen = false;
+        new Notice(`Сохранено: ${finalDur} мин · ${chosenLevel}/5 (${chosenLabel})`);
+        await this.refreshAll();
+      } catch (err: unknown) {
+        new Notice(
+          "Ошибка сохранения: " +
+            (err instanceof Error ? err.message : String(err))
+        );
+        saveBtn.disabled = false;
+      }
+    };
   }
 
   private renderTimerControls(isRunning: boolean): void {

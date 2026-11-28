@@ -1000,6 +1000,208 @@
   padding-top: 4px;
 }
 
+/* ---------- Панель завершения и оценки сложности ---------- */
+.my-wc-finish-host:empty {
+  display: none;
+}
+
+.my-wc-modal.is-finishing .my-wc-workspace {
+  display: none;
+}
+
+.my-wc-finish-host {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 2px;
+}
+
+.my-wc-finish-card {
+  width: min(620px, 100%);
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--trans-faint-05, var(--background-secondary));
+  border-radius: calc(var(--radius-ml, 14px) + 2px);
+  -electron-corner-smoothing: var(--corner-smoothing, 60%);
+  box-shadow:
+    var(--glass-base-m, none),
+    0 0 0 0.5px var(--trans-faint-25, var(--background-modifier-border)),
+    var(--shadow-setting-items, none);
+}
+
+.my-wc-finish-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.my-wc-finish-title {
+  font-size: 1.08rem;
+  font-weight: var(--font-semibold, 600);
+  color: var(--color-base-100, var(--text-normal));
+}
+
+.my-wc-finish-subtitle {
+  font-size: 0.82rem;
+  color: var(--icon-color, var(--text-muted));
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.my-wc-finish-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.my-wc-finish-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.my-wc-finish-selected-label {
+  font-size: 0.84rem;
+  font-weight: var(--font-semibold, 600);
+  color: var(--color-accent-1, var(--text-accent));
+  font-variant-numeric: tabular-nums;
+}
+
+.my-wc-diff-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.my-wc-modal button.my-wc-diff-btn {
+  padding: 10px 6px !important;
+  height: auto !important;
+  min-height: 58px !important;
+  border-radius: var(--radius-sm, 10px) !important;
+  background: var(--background-primary) !important;
+  color: var(--text-muted) !important;
+  box-shadow: var(--shadow-input, 0 0 0 0.5px var(--trans-faint-25, var(--background-modifier-border))) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.my-wc-modal button.my-wc-diff-btn:hover {
+  color: var(--color-base-100, var(--text-normal)) !important;
+}
+
+.my-wc-modal button.my-wc-diff-btn.is-suggested:not(.is-active) {
+  box-shadow: inset 0 0 0 1px var(--trans-faint-30, var(--background-modifier-border)) !important;
+}
+
+.my-wc-modal button.my-wc-diff-btn.is-active {
+  background: var(--color-accent-4, var(--background-modifier-active-hover)) !important;
+  color: var(--color-accent-1, var(--text-accent)) !important;
+  box-shadow:
+    var(--glass-base, none),
+    inset 0 0 0 1.5px var(--color-accent-3, var(--interactive-accent)) !important;
+}
+
+.my-wc-diff-num {
+  font-size: 1.05rem;
+  font-weight: var(--font-bold, 700);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.my-wc-diff-name {
+  font-size: 0.68rem;
+  font-weight: var(--font-semi-medium, 500);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.my-wc-finish-hint {
+  font-size: 0.74rem;
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.my-wc-finish-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.my-wc-finish-dur-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--background-primary);
+  border-radius: var(--radius-sm, 10px);
+  -electron-corner-smoothing: var(--corner-smoothing, 60%);
+  box-shadow: var(--shadow-input, 0 0 0 0.5px var(--trans-faint-20, var(--background-modifier-border)));
+}
+
+.my-wc-finish-dur-input {
+  width: 88px !important;
+  text-align: center;
+}
+
+.my-wc-finish-records {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm, 10px);
+  -electron-corner-smoothing: var(--corner-smoothing, 60%);
+  background: color-mix(in oklab, var(--color-orange, #e5a158) 10%, var(--background-primary));
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--color-orange, #e5a158) 40%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.my-wc-finish-records-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: var(--font-semibold, 600);
+  color: var(--color-orange, #e5a158);
+}
+
+.my-wc-finish-records-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.my-wc-finish-record-item {
+  font-size: 0.8rem;
+  color: var(--text-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.my-wc-finish-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: center;
+  padding-top: 4px;
+}
+
+.my-wc-finish-actions button.my-wc-btn {
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 18px !important;
+  border-radius: var(--radius-m, 12px) !important;
+}
+
 /* ---------- iPadOS / Mobile (тач + клавиатура/трекпад) ---------- */
 body.is-mobile .modal.my-wc-modal-container,
 body.is-tablet .modal.my-wc-modal-container {
@@ -1099,6 +1301,10 @@ body.is-tablet .my-wc-modal button.my-wc-set-del {
 
   .my-wc-plan-fields-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .my-wc-diff-name {
+    display: none;
   }
 }
 

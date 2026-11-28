@@ -12,6 +12,7 @@ import {
   PlannedExerciseItem,
   WORKOUT_KEYS,
   WORKOUT_TYPE_VALUE,
+  WorkoutDifficultyLevel,
   WorkoutPluginSettings,
   WorkoutSessionSummary,
   makePlanItemId,
@@ -181,6 +182,12 @@ export function collectWorkoutSessions(
       (fm ? extractISODate(fm[WORKOUT_KEYS.date]) : "") || fallbackDate;
     const programDay = fm ? readOptionalProgramDay(fm) : null;
     const durationMin = fm ? readNum(fm[WORKOUT_KEYS.durationMin]) : null;
+    const diffRaw = fm ? readNum(fm[WORKOUT_KEYS.difficulty]) : null;
+    const difficulty: WorkoutDifficultyLevel | null =
+      diffRaw && diffRaw >= 1 && diffRaw <= 5
+        ? (Math.round(diffRaw) as WorkoutDifficultyLevel)
+        : null;
+    const difficultyLabel = fm ? readStr(fm[WORKOUT_KEYS.difficultyLabel]) : "";
     const startStr = fm ? readStr(fm[WORKOUT_KEYS.start]) : "";
     const title = (fm ? readStr(fm[WORKOUT_KEYS.title]) : "") || file.basename;
 
@@ -190,6 +197,8 @@ export function collectWorkoutSessions(
       dateISO,
       programDay,
       durationMin,
+      difficulty,
+      difficultyLabel,
       startStr,
       title,
     });
@@ -462,10 +471,59 @@ export function clearManualHabitOverrideForDate(
   }
 }
 
+const MONTHS_RU: readonly string[] = [
+  "январь",
+  "февраль",
+  "март",
+  "апрель",
+  "май",
+  "июнь",
+  "июль",
+  "август",
+  "сентябрь",
+  "октябрь",
+  "ноябрь",
+  "декабрь",
+];
+
+export interface DiaryWorkoutMetrics {
+  durationMin?: number;
+  totalSets?: number;
+  difficulty?: WorkoutDifficultyLevel;
+  records?: string[];
+}
+
+function resolveNewDiaryPath(
+  app: App,
+  diaryFolder: string,
+  dateISO: string
+): { folder: string; path: string } {
+  const parts = dateISO.split("-");
+  const y = parts[0];
+  const mStr = parts[1];
+  const mNum = Number(mStr);
+  if (y && mStr && mNum >= 1 && mNum <= 12) {
+    const yearFolder = normalizePath(`${diaryFolder}/${y}`);
+    if (app.vault.getAbstractFileByPath(yearFolder)) {
+      const monthName = MONTHS_RU[mNum - 1] ?? "";
+      const nestedFolder = normalizePath(`${yearFolder}/${mStr} - ${monthName}`);
+      return {
+        folder: nestedFolder,
+        path: normalizePath(`${nestedFolder}/${dateISO}.md`),
+      };
+    }
+  }
+  return {
+    folder: diaryFolder,
+    path: normalizePath(`${diaryFolder}/${dateISO}.md`),
+  };
+}
+
 export async function syncWorkoutHabitToDiary(
   app: App,
   settings: WorkoutPluginSettings,
-  targetDateISO: string
+  targetDateISO: string,
+  metrics?: DiaryWorkoutMetrics
 ): Promise<void> {
   if (!targetDateISO) return;
   clearManualHabitOverrideForDate(targetDateISO, WORKOUT_KEYS.diaryWorkoutFlag);
@@ -484,6 +542,10 @@ export async function syncWorkoutHabitToDiary(
     const prefix = `${diaryFolder}/`;
     for (const f of app.vault.getMarkdownFiles()) {
       if (!f.path.startsWith(prefix)) continue;
+      if (f.basename === targetDateISO) {
+        diaryFile = f;
+        break;
+      }
       const fm = app.metadataCache.getFileCache(f)?.frontmatter;
       if (fm && extractISODate(fm[WORKOUT_KEYS.date]) === targetDateISO) {
         diaryFile = f;
@@ -493,7 +555,8 @@ export async function syncWorkoutHabitToDiary(
   }
 
   if (!diaryFile) {
-    await ensureFolder(app, diaryFolder);
+    const target = resolveNewDiaryPath(app, diaryFolder, targetDateISO);
+    await ensureFolder(app, target.folder);
     const content = [
       "---",
       `${WORKOUT_KEYS.date}: "${targetDateISO}"`,
@@ -501,14 +564,28 @@ export async function syncWorkoutHabitToDiary(
       "---",
       "",
     ].join("\n");
-    await app.vault.create(directPath, content);
-    return;
+    diaryFile = await app.vault.create(target.path, content);
   }
 
   await app.fileManager.processFrontMatter(
     diaryFile,
     (fm: Record<string, unknown>) => {
       fm[WORKOUT_KEYS.diaryWorkoutFlag] = true;
+      if (metrics) {
+        if (typeof metrics.durationMin === "number" && metrics.durationMin > 0) {
+          fm[WORKOUT_KEYS.diaryDurationMin] = Math.round(metrics.durationMin);
+        }
+        if (typeof metrics.totalSets === "number" && metrics.totalSets >= 0) {
+          fm[WORKOUT_KEYS.diaryTotalSets] = Math.round(metrics.totalSets);
+        }
+        if (metrics.difficulty) {
+          fm[WORKOUT_KEYS.difficulty] = metrics.difficulty;
+        }
+        if (metrics.records && metrics.records.length > 0) {
+          fm[WORKOUT_KEYS.diaryRecordFlag] = true;
+          fm[WORKOUT_KEYS.diaryRecordsList] = metrics.records;
+        }
+      }
     }
   );
 }

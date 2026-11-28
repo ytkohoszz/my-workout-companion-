@@ -7,8 +7,26 @@ export const WORKOUT_KEYS = {
   title: "название_тренировки",
   programDay: "день_программы",
   durationMin: "длительность_мин",
+  difficulty: "сложность_тренировки",
+  difficultyLabel: "сложность_метка",
+  totalSets: "подходов_всего",
+  recordsCount: "рекордов_за_тренировку",
   diaryWorkoutFlag: "тренировка",
+  diaryDurationMin: "тренировка_мин",
+  diaryTotalSets: "подходов_тренировки",
+  diaryRecordFlag: "рекорд_тренировки",
+  diaryRecordsList: "рекорды_упражнений",
 } as const;
+
+export type WorkoutDifficultyLevel = 1 | 2 | 3 | 4 | 5;
+
+export const WORKOUT_DIFFICULTY_LABELS: Record<WorkoutDifficultyLevel, string> = {
+  1: "Восстановительная",
+  2: "Лёгкая",
+  3: "Рабочая",
+  4: "Тяжёлая",
+  5: "Предельная",
+};
 
 export const WORKOUT_TYPE_VALUE = "Тренировка";
 export const MANUAL_HABITS_PREFIX = "dh_today_manual_habits_v1:";
@@ -170,8 +188,26 @@ export interface WorkoutSessionSummary {
   dateISO: string;
   programDay: number | null;
   durationMin: number | null;
+  difficulty: WorkoutDifficultyLevel | null;
+  difficultyLabel: string;
   startStr: string;
   title: string;
+}
+
+export interface WorkoutIntensityAnalysis {
+  suggestedLevel: WorkoutDifficultyLevel;
+  suggestedLabel: string;
+  score: number;
+  durationMin: number;
+  totalSets: number;
+  avgHistoricalSets: number | null;
+  densitySetsPerMin: number;
+  avgHistoricalDensity: number | null;
+  comparedExercises: number;
+  progressedExercises: number;
+  regressedExercises: number;
+  records: string[];
+  reasons: string[];
 }
 
 export interface HydratedWorkoutSession extends WorkoutSessionSummary {
