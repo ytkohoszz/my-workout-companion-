@@ -1,9 +1,28 @@
 import { App, normalizePath } from "obsidian";
 import {
   ExerciseCatalogItem,
+  MUSCLE_GROUPS,
+  MuscleGroup,
   ProgramStoreData,
   cloneDefaultCatalog,
 } from "./types";
+
+const MUSCLE_SET = new Set<string>(MUSCLE_GROUPS);
+
+function sanitizeMuscleList(raw: unknown): MuscleGroup[] {
+  if (!Array.isArray(raw)) return [];
+  const out: MuscleGroup[] = [];
+  const seen = new Set<string>();
+  for (const v of raw) {
+    if (typeof v !== "string") continue;
+    const clean = v.trim();
+    if (MUSCLE_SET.has(clean) && !seen.has(clean)) {
+      seen.add(clean);
+      out.push(clean as MuscleGroup);
+    }
+  }
+  return out;
+}
 
 function sanitizeCatalog(raw: unknown): ExerciseCatalogItem[] {
   const defaults = cloneDefaultCatalog();
@@ -26,6 +45,17 @@ function sanitizeCatalog(raw: unknown): ExerciseCatalogItem[] {
 
     const defMatch = defaultMap.get(low);
     const isSec = c.field === "секунды" || c.unit === "с";
+    const primaryMuscles =
+      c.primaryMuscles !== undefined
+        ? sanitizeMuscleList(c.primaryMuscles)
+        : [...(defMatch?.primaryMuscles ?? [])];
+    const primarySet = new Set<MuscleGroup>(primaryMuscles);
+    const secondaryRaw =
+      c.secondaryMuscles !== undefined
+        ? sanitizeMuscleList(c.secondaryMuscles)
+        : [...(defMatch?.secondaryMuscles ?? [])];
+    const secondaryMuscles = secondaryRaw.filter((m) => !primarySet.has(m));
+
     out.push({
       name,
       field: isSec ? "секунды" : "повторы",
@@ -55,13 +85,19 @@ function sanitizeCatalog(raw: unknown): ExerciseCatalogItem[] {
           ? c.isQuickBase
           : Boolean(defMatch?.isQuickBase || c.isCustom),
       isCustom: Boolean(c.isCustom),
+      primaryMuscles,
+      secondaryMuscles,
     });
   }
 
   for (const def of defaults) {
     if (!seen.has(def.name.toLowerCase())) {
       seen.add(def.name.toLowerCase());
-      out.push({ ...def });
+      out.push({
+        ...def,
+        primaryMuscles: [...(def.primaryMuscles ?? [])],
+        secondaryMuscles: [...(def.secondaryMuscles ?? [])],
+      });
     }
   }
 
@@ -92,11 +128,16 @@ export class ProgramStore {
         const rawText = await adapter.read(this.filePath);
         const parsed = JSON.parse(rawText) as Record<string, unknown>;
         if (parsed && typeof parsed === "object") {
+          const prevVersion =
+            typeof parsed.version === "number" ? parsed.version : 0;
           this.data = {
-            version: 3,
+            version: 4,
             catalog: sanitizeCatalog(parsed.catalog),
           };
           loadedFromDisk = true;
+          if (prevVersion < 4) {
+            await this.saveNow();
+          }
         }
       }
     } catch {
@@ -135,16 +176,28 @@ export class ProgramStore {
   addCustomExercise(
     name: string,
     field: "повторы" | "секунды",
-    useWeight?: boolean
+    useWeight?: boolean,
+    primaryMuscles?: MuscleGroup[],
+    secondaryMuscles?: MuscleGroup[]
   ): ExerciseCatalogItem | null {
     const clean = name.replace(/\s+/g, " ").trim();
     if (!clean) return null;
     const resolvedUseWeight =
       typeof useWeight === "boolean" ? useWeight : field !== "секунды";
+    const cleanPrimary = sanitizeMuscleList(primaryMuscles);
+    const primarySet = new Set<MuscleGroup>(cleanPrimary);
+    const cleanSecondary = sanitizeMuscleList(secondaryMuscles).filter(
+      (m) => !primarySet.has(m)
+    );
+
     const existing = this.findExercise(clean);
     if (existing) {
       existing.isQuickBase = true;
       existing.useWeight = resolvedUseWeight;
+      if (cleanPrimary.length > 0 || cleanSecondary.length > 0) {
+        existing.primaryMuscles = cleanPrimary;
+        existing.secondaryMuscles = cleanSecondary;
+      }
       this.requestSave();
       return existing;
     }
@@ -160,10 +213,28 @@ export class ProgramStore {
       defaultRest: 120,
       isQuickBase: true,
       isCustom: true,
+      primaryMuscles: cleanPrimary,
+      secondaryMuscles: cleanSecondary,
     };
     this.data.catalog.push(item);
     this.requestSave();
     return item;
+  }
+
+  setExerciseMuscles(
+    name: string,
+    primaryMuscles: MuscleGroup[],
+    secondaryMuscles: MuscleGroup[]
+  ): void {
+    const item = this.findExercise(name);
+    if (!item) return;
+    const cleanPrimary = sanitizeMuscleList(primaryMuscles);
+    const primarySet = new Set<MuscleGroup>(cleanPrimary);
+    item.primaryMuscles = cleanPrimary;
+    item.secondaryMuscles = sanitizeMuscleList(secondaryMuscles).filter(
+      (m) => !primarySet.has(m)
+    );
+    this.requestSave();
   }
 
   toggleQuickButton(name: string, enabled: boolean): void {

@@ -1,5 +1,6 @@
 import { Notice } from "obsidian";
 import type MyWorkoutCompanionPlugin from "./main";
+import { MUSCLE_GROUPS, MuscleGroup } from "./types";
 
 export class CatalogAndTemplatesEditor {
   private plugin: MyWorkoutCompanionPlugin;
@@ -7,6 +8,52 @@ export class CatalogAndTemplatesEditor {
   private newExName = "";
   private newExField: "повторы" | "секунды" = "повторы";
   private newExUseWeight = true;
+  private newExPrimary: MuscleGroup[] = [];
+  private newExSecondary: MuscleGroup[] = [];
+  private openMuscleEditors = new Set<string>();
+
+  private renderMusclePicker(
+    parent: HTMLElement,
+    primary: MuscleGroup[],
+    secondary: MuscleGroup[],
+    onChange: (nextPrimary: MuscleGroup[], nextSecondary: MuscleGroup[]) => void
+  ): void {
+    const picker = parent.createDiv("my-wc-muscle-picker");
+    picker.createSpan({
+      cls: "my-wc-muscle-hint",
+      text: "Мышцы (1× осн., 2× втор.):",
+    });
+    const chipsWrap = picker.createDiv("my-wc-muscle-chips");
+    let curPrimary = [...primary];
+    let curSecondary = [...secondary];
+
+    for (const mg of MUSCLE_GROUPS) {
+      const chip = chipsWrap.createEl("button", {
+        cls:
+          "my-wc-muscle-chip" +
+          (curPrimary.includes(mg)
+            ? " is-primary"
+            : curSecondary.includes(mg)
+              ? " is-secondary"
+              : ""),
+        text: mg,
+        attr: { type: "button" },
+      });
+      chip.onclick = () => {
+        if (!curPrimary.includes(mg) && !curSecondary.includes(mg)) {
+          curPrimary = [...curPrimary, mg];
+        } else if (curPrimary.includes(mg)) {
+          curPrimary = curPrimary.filter((m) => m !== mg);
+          curSecondary = [...curSecondary, mg];
+        } else {
+          curSecondary = curSecondary.filter((m) => m !== mg);
+        }
+        chip.toggleClass("is-primary", curPrimary.includes(mg));
+        chip.toggleClass("is-secondary", curSecondary.includes(mg));
+        onChange(curPrimary, curSecondary);
+      };
+    }
+  }
 
   constructor(plugin: MyWorkoutCompanionPlugin, hostEl: HTMLElement) {
     this.plugin = plugin;
@@ -79,14 +126,28 @@ export class CatalogAndTemplatesEditor {
       this.plugin.programStore.addCustomExercise(
         clean,
         this.newExField,
-        this.newExUseWeight
+        this.newExUseWeight,
+        this.newExPrimary,
+        this.newExSecondary
       );
       this.newExName = "";
       this.newExField = "повторы";
       this.newExUseWeight = true;
+      this.newExPrimary = [];
+      this.newExSecondary = [];
       new Notice(`Добавлено упражнение: «${clean}»`);
       this.render();
     };
+
+    this.renderMusclePicker(
+      addRow,
+      this.newExPrimary,
+      this.newExSecondary,
+      (p, s) => {
+        this.newExPrimary = p;
+        this.newExSecondary = s;
+      }
+    );
 
     const catList = catCard.createDiv("my-wc-set-ex-list");
     for (const item of this.plugin.programStore.getCatalog()) {
@@ -103,10 +164,35 @@ export class CatalogAndTemplatesEditor {
         this.plugin.programStore.toggleQuickButton(item.name, quickChk.checked);
       };
 
-      row.createSpan({
+      const nameCol = row.createDiv("my-wc-set-cat-col");
+      nameCol.createSpan({
         cls: "my-wc-set-cat-name",
         text: `${item.name} · ${item.unit}${item.isCustom ? " · своё" : ""}`,
       });
+      const primList = item.primaryMuscles ?? [];
+      const secList = item.secondaryMuscles ?? [];
+      const summaryParts: string[] = [];
+      if (primList.length) summaryParts.push(primList.join(", "));
+      if (secList.length) summaryParts.push(`(${secList.join(", ")})`);
+      const muscleSummaryEl = nameCol.createSpan({
+        cls: "my-wc-set-muscle-summary",
+        text: summaryParts.length ? summaryParts.join(" · ") : "Мышцы не указаны",
+      });
+
+      const isOpen = this.openMuscleEditors.has(item.name);
+      const musclesBtn = row.createEl("button", {
+        cls: "my-wc-btn" + (isOpen ? " is-subtle-cta" : ""),
+        text: "Мышцы",
+        attr: { type: "button" },
+      });
+      musclesBtn.onclick = () => {
+        if (this.openMuscleEditors.has(item.name)) {
+          this.openMuscleEditors.delete(item.name);
+        } else {
+          this.openMuscleEditors.add(item.name);
+        }
+        this.render();
+      };
 
       const weightLbl = row.createEl("label", {
         cls: "my-wc-inline-check",
@@ -131,6 +217,23 @@ export class CatalogAndTemplatesEditor {
         this.plugin.programStore.removeExerciseFromCatalog(item.name);
         this.render();
       };
+
+      if (isOpen) {
+        this.renderMusclePicker(
+          row,
+          primList,
+          secList,
+          (nextP, nextS) => {
+            this.plugin.programStore.setExerciseMuscles(item.name, nextP, nextS);
+            const parts: string[] = [];
+            if (nextP.length) parts.push(nextP.join(", "));
+            if (nextS.length) parts.push(`(${nextS.join(", ")})`);
+            muscleSummaryEl.setText(
+              parts.length ? parts.join(" · ") : "Мышцы не указаны"
+            );
+          }
+        );
+      }
     }
 
     const actions = catCard.createDiv("my-wc-set-actions");

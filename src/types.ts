@@ -55,6 +55,19 @@ export const REST_PRESETS: readonly number[] = [60, 120, 150, 180];
 
 export type ExerciseFieldKind = "повторы" | "секунды";
 
+export const MUSCLE_GROUPS = [
+  "Спина",
+  "Грудь",
+  "Плечи",
+  "Бицепс",
+  "Трицепс",
+  "Хват",
+  "Кор",
+  "Ноги",
+] as const;
+
+export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
+
 export interface ExerciseCatalogItem {
   name: string;
   unit: "повт." | "с";
@@ -66,6 +79,8 @@ export interface ExerciseCatalogItem {
   defaultRest?: number;
   isQuickBase?: boolean;
   isCustom?: boolean;
+  primaryMuscles?: MuscleGroup[];
+  secondaryMuscles?: MuscleGroup[];
 }
 
 export interface PlannedExerciseItem {
@@ -96,6 +111,8 @@ export const EXERCISES_CATALOG: readonly ExerciseCatalogItem[] = [
     defaultTarget: "MAX",
     defaultRest: 150,
     isQuickBase: true,
+    primaryMuscles: ["Спина", "Грудь", "Трицепс"],
+    secondaryMuscles: ["Плечи", "Хват"],
   },
   {
     name: "Подтягивания",
@@ -106,6 +123,8 @@ export const EXERCISES_CATALOG: readonly ExerciseCatalogItem[] = [
     defaultTarget: "MAX",
     defaultRest: 180,
     isQuickBase: true,
+    primaryMuscles: ["Спина"],
+    secondaryMuscles: ["Бицепс", "Хват"],
   },
   {
     name: "Брусья",
@@ -116,6 +135,8 @@ export const EXERCISES_CATALOG: readonly ExerciseCatalogItem[] = [
     defaultTarget: "MAX",
     defaultRest: 180,
     isQuickBase: true,
+    primaryMuscles: ["Грудь", "Трицепс"],
+    secondaryMuscles: ["Плечи"],
   },
   {
     name: "Брусья на кольцах",
@@ -126,6 +147,8 @@ export const EXERCISES_CATALOG: readonly ExerciseCatalogItem[] = [
     defaultTarget: "MAX",
     defaultRest: 150,
     isQuickBase: true,
+    primaryMuscles: ["Грудь", "Трицепс"],
+    secondaryMuscles: ["Плечи", "Кор"],
   },
   {
     name: "Приседания",
@@ -136,6 +159,8 @@ export const EXERCISES_CATALOG: readonly ExerciseCatalogItem[] = [
     defaultTarget: "12–15",
     defaultRest: 150,
     isQuickBase: true,
+    primaryMuscles: ["Ноги"],
+    secondaryMuscles: ["Кор"],
   },
   {
     name: "Выпады",
@@ -146,18 +171,110 @@ export const EXERCISES_CATALOG: readonly ExerciseCatalogItem[] = [
     defaultTarget: "10–12",
     defaultRest: 120,
     isQuickBase: true,
+    primaryMuscles: ["Ноги"],
+    secondaryMuscles: ["Кор"],
   },
-  { name: "Высокие подтягивания", unit: "повт.", field: "повторы", defaultRest: 150 },
-  { name: "Жим на кольцах", unit: "повт.", field: "повторы", defaultRest: 150 },
-  { name: "Подтягивания на кольцах", unit: "повт.", field: "повторы", defaultRest: 150 },
-  { name: "Подводящие к выходу на кольцах", unit: "повт.", field: "повторы", defaultRest: 150 },
-  { name: "Отжимания на кольцах", unit: "повт.", field: "повторы", defaultRest: 150 },
-  { name: "Отжимания от пола", unit: "повт.", field: "повторы", defaultRest: 120 },
-  { name: "Подъёмы на носки", unit: "повт.", field: "повторы", defaultTarget: "15–20", defaultRest: 75 },
-  { name: "Вис на турнике", unit: "с", field: "секунды", useWeight: false, defaultRest: 120 },
-  { name: "Передний вис", unit: "с", field: "секунды", useWeight: false, defaultRest: 120 },
-  { name: "Уголок на турнике", unit: "с", field: "секунды", useWeight: false, defaultRest: 120 },
-  { name: "Уголок на паралетсах", unit: "с", field: "секунды", useWeight: false, defaultRest: 120 },
+  {
+    name: "Высокие подтягивания",
+    unit: "повт.",
+    field: "повторы",
+    defaultRest: 150,
+    primaryMuscles: ["Спина"],
+    secondaryMuscles: ["Бицепс", "Хват", "Плечи"],
+  },
+  {
+    name: "Жим на брусьях",
+    unit: "повт.",
+    field: "повторы",
+    defaultRest: 150,
+    primaryMuscles: ["Грудь", "Трицепс"],
+    secondaryMuscles: ["Плечи"],
+  },
+  {
+    name: "Жим на кольцах",
+    unit: "повт.",
+    field: "повторы",
+    defaultRest: 150,
+    primaryMuscles: ["Грудь", "Трицепс"],
+    secondaryMuscles: ["Плечи", "Кор"],
+  },
+  {
+    name: "Подтягивания на кольцах",
+    unit: "повт.",
+    field: "повторы",
+    defaultRest: 150,
+    primaryMuscles: ["Спина"],
+    secondaryMuscles: ["Бицепс", "Хват"],
+  },
+  {
+    name: "Подводящие к выходу на кольцах",
+    unit: "повт.",
+    field: "повторы",
+    defaultRest: 150,
+    primaryMuscles: ["Спина", "Хват"],
+    secondaryMuscles: ["Бицепс", "Грудь", "Трицепс"],
+  },
+  {
+    name: "Отжимания на кольцах",
+    unit: "повт.",
+    field: "повторы",
+    defaultRest: 150,
+    primaryMuscles: ["Грудь"],
+    secondaryMuscles: ["Трицепс", "Плечи", "Кор"],
+  },
+  {
+    name: "Отжимания от пола",
+    unit: "повт.",
+    field: "повторы",
+    defaultRest: 120,
+    primaryMuscles: ["Грудь"],
+    secondaryMuscles: ["Трицепс", "Плечи", "Кор"],
+  },
+  {
+    name: "Подъёмы на носки",
+    unit: "повт.",
+    field: "повторы",
+    defaultTarget: "15–20",
+    defaultRest: 75,
+    primaryMuscles: ["Ноги"],
+    secondaryMuscles: [],
+  },
+  {
+    name: "Вис на турнике",
+    unit: "с",
+    field: "секунды",
+    useWeight: false,
+    defaultRest: 120,
+    primaryMuscles: ["Хват"],
+    secondaryMuscles: ["Спина", "Плечи"],
+  },
+  {
+    name: "Передний вис",
+    unit: "с",
+    field: "секунды",
+    useWeight: false,
+    defaultRest: 120,
+    primaryMuscles: ["Спина", "Кор"],
+    secondaryMuscles: ["Хват", "Плечи"],
+  },
+  {
+    name: "Уголок на турнике",
+    unit: "с",
+    field: "секунды",
+    useWeight: false,
+    defaultRest: 120,
+    primaryMuscles: ["Кор"],
+    secondaryMuscles: ["Хват", "Плечи"],
+  },
+  {
+    name: "Уголок на паралетсах",
+    unit: "с",
+    field: "секунды",
+    useWeight: false,
+    defaultRest: 120,
+    primaryMuscles: ["Кор"],
+    secondaryMuscles: ["Трицепс", "Плечи"],
+  },
 ];
 
 export function makePlanItemId(): string {
@@ -170,7 +287,11 @@ export function makePlanItemId(): string {
 }
 
 export function cloneDefaultCatalog(): ExerciseCatalogItem[] {
-  return EXERCISES_CATALOG.map((e) => ({ ...e }));
+  return EXERCISES_CATALOG.map((e) => ({
+    ...e,
+    primaryMuscles: e.primaryMuscles ? [...e.primaryMuscles] : [],
+    secondaryMuscles: e.secondaryMuscles ? [...e.secondaryMuscles] : [],
+  }));
 }
 
 export interface LoggedWorkoutSet {

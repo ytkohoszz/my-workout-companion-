@@ -4,6 +4,8 @@ import {
   ActiveRestTimerState,
   ExerciseCatalogItem,
   HydratedWorkoutSession,
+  MUSCLE_GROUPS,
+  MuscleGroup,
   PlannedExerciseItem,
   REST_PRESETS,
   SessionDraftState,
@@ -54,6 +56,8 @@ export class WorkoutCompanionModal extends Modal {
   private newExNameDraft = "";
   private newExFieldDraft: "повторы" | "секунды" = "повторы";
   private newExUseWeightDraft = true;
+  private newExPrimaryMuscles: MuscleGroup[] = [];
+  private newExSecondaryMuscles: MuscleGroup[] = [];
   private lastRecordSetLineIndex: number | null = null;
   private isFinishPanelOpen = false;
   private finishAnalysis: WorkoutIntensityAnalysis | null = null;
@@ -803,7 +807,9 @@ private renderWorkoutBuilderSection(draft: SessionDraftState): void {
         const created = this.plugin.programStore.addCustomExercise(
           this.newExNameDraft,
           this.newExFieldDraft,
-          this.newExUseWeightDraft
+          this.newExUseWeightDraft,
+          this.newExPrimaryMuscles,
+          this.newExSecondaryMuscles
         );
         if (!created) {
           new Notice("Введи название упражнения.");
@@ -812,10 +818,47 @@ private renderWorkoutBuilderSection(draft: SessionDraftState): void {
         this.newExNameDraft = "";
         this.newExFieldDraft = "повторы";
         this.newExUseWeightDraft = true;
+        this.newExPrimaryMuscles = [];
+        this.newExSecondaryMuscles = [];
         this.isNewExerciseFormOpen = false;
         this.addExerciseToPlan(draft, created);
         new Notice(`Упражнение «${created.name}» добавлено.`);
       };
+
+      const musclePicker = customBox.createDiv("my-wc-muscle-picker");
+      musclePicker.createSpan({
+        cls: "my-wc-muscle-hint",
+        text: "Мышцы (1× осн., 2× втор.):",
+      });
+      const chipsWrap = musclePicker.createDiv("my-wc-muscle-chips");
+      for (const mg of MUSCLE_GROUPS) {
+        const isPrim = this.newExPrimaryMuscles.includes(mg);
+        const isSec = this.newExSecondaryMuscles.includes(mg);
+        const chip = chipsWrap.createEl("button", {
+          cls:
+            "my-wc-muscle-chip" +
+            (isPrim ? " is-primary" : isSec ? " is-secondary" : ""),
+          text: mg,
+          attr: { type: "button" },
+        });
+        chip.onclick = () => {
+          const pIdx = this.newExPrimaryMuscles.indexOf(mg);
+          const sIdx = this.newExSecondaryMuscles.indexOf(mg);
+          if (pIdx === -1 && sIdx === -1) {
+            this.newExPrimaryMuscles.push(mg);
+          } else if (pIdx !== -1) {
+            this.newExPrimaryMuscles.splice(pIdx, 1);
+            this.newExSecondaryMuscles.push(mg);
+          } else {
+            this.newExSecondaryMuscles.splice(sIdx, 1);
+          }
+          chip.toggleClass("is-primary", this.newExPrimaryMuscles.includes(mg));
+          chip.toggleClass(
+            "is-secondary",
+            this.newExSecondaryMuscles.includes(mg)
+          );
+        };
+      }
     }
 
     if (draft.plannedExercises.length > 0) {
