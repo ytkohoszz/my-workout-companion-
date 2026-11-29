@@ -36,14 +36,24 @@ import {
 } from "./scanner";
 import { formatSecondsMMSS } from "./timer";
 
+export interface PresetWorkoutExercise {
+  name: string;
+  weight: number;
+  sets: number;
+  target?: string;
+  rest?: number;
+}
+
 export interface OpenWorkoutOptions {
   sessionPath?: string;
+  presetPlan?: PresetWorkoutExercise[];
 }
 
 export class WorkoutCompanionModal extends Modal {
   private plugin: MyWorkoutCompanionPlugin;
   private options: OpenWorkoutOptions;
   private closed = false;
+  private presetApplied = false;
   private cleanups: Array<() => void> = [];
 
   private allSessions: WorkoutSessionSummary[] = [];
@@ -227,6 +237,47 @@ onOpen(): void {
     this.activeSession = hydrated;
 
     const draft = this.getOrCreateDraft(todayISO);
+
+    if (
+      !this.presetApplied &&
+      Array.isArray(this.options.presetPlan) &&
+      this.options.presetPlan.length > 0
+    ) {
+      const nextPlan: PlannedExerciseItem[] = this.options.presetPlan
+        .filter((p) => p && typeof p.name === "string" && p.name.trim())
+        .map((p) => ({
+          id: makePlanItemId(),
+          name: p.name.trim(),
+          weight:
+            typeof p.weight === "number" &&
+            Number.isFinite(p.weight) &&
+            p.weight >= 0
+              ? p.weight
+              : 0,
+          sets:
+            typeof p.sets === "number" && Number.isFinite(p.sets) && p.sets >= 1
+              ? Math.round(p.sets)
+              : 3,
+          target:
+            typeof p.target === "string" && p.target.trim()
+              ? p.target.trim()
+              : "MAX",
+          rest:
+            typeof p.rest === "number" && Number.isFinite(p.rest) && p.rest >= 5
+              ? Math.round(p.rest)
+              : 150,
+        }));
+      if (nextPlan.length > 0) {
+        draft.plannedExercises = nextPlan;
+        draft.selectedPlanItemId = nextPlan[0]!.id;
+        draft.selectedExName = nextPlan[0]!.name;
+        draft.customWeight = nextPlan[0]!.weight;
+        draft.restDurationSec = nextPlan[0]!.rest;
+        this.plugin.timer.setDefaultDuration(nextPlan[0]!.rest);
+        this.plugin.saveSettingsNow();
+      }
+      this.presetApplied = true;
+    }
 
     if (draft.plannedExercises.length > 0) {
       const foundPlan =
