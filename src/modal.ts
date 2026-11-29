@@ -207,14 +207,44 @@ onOpen(): void {
     return created;
   }
 
+  private getSeriesIndexLabel(
+    planned: PlannedExerciseItem[],
+    item: PlannedExerciseItem
+  ): string {
+    const sameGroup = planned.filter(
+      (p) => p.name === item.name && Math.abs(p.weight - item.weight) < 0.01
+    );
+    if (sameGroup.length <= 1) return "";
+    const idx = sameGroup.findIndex((p) => p.id === item.id);
+    return idx >= 0 ? ` #${idx + 1}` : "";
+  }
+
   private countDoneSetsForPlanItem(
     session: HydratedWorkoutSession | null,
     item: PlannedExerciseItem
   ): number {
     if (!session) return 0;
-    return session.loggedSets.filter(
+    const totalMatching = session.loggedSets.filter(
       (s) => s.name === item.name && Math.abs(s.weight - item.weight) < 0.01
     ).length;
+
+    const draft =
+      this.plugin.settings.draftBySession[this.getDraftKey(todayLocalISO())];
+    const planned = draft?.plannedExercises ?? [];
+    const sameGroup = planned.filter(
+      (p) => p.name === item.name && Math.abs(p.weight - item.weight) < 0.01
+    );
+    if (sameGroup.length <= 1) return totalMatching;
+
+    let remaining = totalMatching;
+    for (let i = 0; i < sameGroup.length; i++) {
+      const p = sameGroup[i]!;
+      const isLast = i === sameGroup.length - 1;
+      const allocated = isLast ? remaining : Math.min(remaining, p.sets);
+      if (p.id === item.id) return allocated;
+      remaining = Math.max(0, remaining - allocated);
+    }
+    return totalMatching;
   }
 
   private async refreshAll(): Promise<void> {
@@ -756,12 +786,13 @@ private renderWorkoutBuilderSection(draft: SessionDraftState): void {
         const isCurrent = draft.selectedPlanItemId === item.id;
         const isCompleted = done >= item.sets;
         const wStr = item.weight > 0 ? ` +${item.weight}` : "";
+        const seriesTag = this.getSeriesIndexLabel(draft.plannedExercises, item);
         const chip = chipsBar.createEl("button", {
           cls:
             "my-wc-plan-chip" +
             (isCurrent ? " is-active" : "") +
             (isCompleted ? " is-done" : ""),
-          text: `${item.name}${wStr} · ${done}/${item.sets}`,
+          text: `${item.name}${wStr}${seriesTag} · ${done}/${item.sets}`,
           attr: {
             type: "button",
             title: `Цель: ${item.target}, отдых ${item.rest} с`,
@@ -1189,9 +1220,10 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
         const wPart = pUsesWeight
           ? `${p.weight > 0 ? `+${p.weight} кг` : "свой вес"} · `
           : "";
+        const seriesTag = this.getSeriesIndexLabel(draft.plannedExercises, p);
         const o = planGroup.createEl("option", {
           value: `plan:${p.id}`,
-          text: `${p.name} (${wPart}${done}/${p.sets} · ${p.target})`,
+          text: `${p.name}${seriesTag} (${wPart}${done}/${p.sets} · ${p.target})`,
         });
         if (activePlanItem && activePlanItem.id === p.id) {
           o.selected = true;
