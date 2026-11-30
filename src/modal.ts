@@ -51,7 +51,7 @@ function parseTargetInitialReps(target?: string): number | null {
   const m = target.match(/(\d+)/);
   if (!m || !m[1]) return null;
   const n = Number(m[1]);
-  return Number.isFinite(n) && n >= 1 && n <= 600 ? n : null;
+  return Number.isFinite(n) && n >= 1 && n <= 7200 ? n : null;
 }
 
 function formatVariantLabel(variant?: string): string {
@@ -304,12 +304,19 @@ onOpen(): void {
       const nextPlan: PlannedExerciseItem[] = this.options.presetPlan
         .filter((p) => p && typeof p.name === "string" && p.name.trim())
         .map((p) => {
+          const cleanName = p.name.trim();
           const normVar = normalizeVariantName(p.variant);
+          const pMeta = getExerciseMeta(cleanName, this.plugin.programStore);
+          const pUsesWeight =
+            pMeta.useWeight !== undefined
+              ? pMeta.useWeight
+              : pMeta.field !== "секунды";
           return {
             id: makePlanItemId(),
-            name: p.name.trim(),
+            name: cleanName,
             ...(normVar !== "Основной" ? { variant: normVar } : {}),
             weight:
+              pUsesWeight &&
               typeof p.weight === "number" &&
               Number.isFinite(p.weight) &&
               p.weight >= 0
@@ -1451,13 +1458,14 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
       text: `−${stepDelta}`,
       attr: { type: "button" },
     });
+    const maxInputVal = isTimed ? 7200 : 600;
     const rInput = rControls.createEl("input", {
       cls: "my-wc-step-input",
       attr: {
         type: "number",
         inputmode: "numeric",
         min: "1",
-        max: "600",
+        max: String(maxInputVal),
         step: "1",
       },
     });
@@ -1469,7 +1477,7 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
     });
 
     const applyReps = (nextR: number) => {
-      const clean = Math.max(1, Math.min(600, Math.round(nextR)));
+      const clean = Math.max(1, Math.min(maxInputVal, Math.round(nextR)));
       draft.draftReps = clean;
       rInput.value = String(clean);
       this.plugin.requestSaveSettings();
@@ -1497,8 +1505,8 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
       this.plugin.timer.unlockAudioOnUserGesture();
 
       const repsVal = Math.round(Number(rInput.value));
-      if (!Number.isFinite(repsVal) || repsVal < 1 || repsVal > 600) {
-        new Notice("Укажи значение от 1 до 600.");
+      if (!Number.isFinite(repsVal) || repsVal < 1 || repsVal > maxInputVal) {
+        new Notice(`Укажи значение от 1 до ${maxInputVal}.`);
         return;
       }
       const weightVal =
