@@ -34,6 +34,7 @@ import {
   normalizeVariantName,
   syncWorkoutHabitToDiary,
   todayLocalISO,
+  yesterdayLocalISO,
 } from "./scanner";
 import { formatSecondsMMSS } from "./timer";
 
@@ -69,6 +70,7 @@ export class WorkoutCompanionModal extends Modal {
   private options: OpenWorkoutOptions;
   private closed = false;
   private presetApplied = false;
+  private pinnedSessionPath: string | null = null;
   private shouldSyncRepsFromRef = false;
   private cleanups: Array<() => void> = [];
 
@@ -111,6 +113,7 @@ export class WorkoutCompanionModal extends Modal {
     super(app);
     this.plugin = plugin;
     this.options = options;
+    this.pinnedSessionPath = options.sessionPath ?? null;
     (this as unknown as { shouldRestoreSelection?: boolean }).shouldRestoreSelection =
       false;
   }
@@ -282,18 +285,50 @@ onOpen(): void {
     const todayISO = todayLocalISO();
 
     this.allSessions = collectWorkoutSessions(this.app, this.plugin.settings);
-    const todaySummary =
-      (this.options.sessionPath
-        ? this.allSessions.find((s) => s.path === this.options.sessionPath)
-        : null) ??
-      this.allSessions.find((s) => s.dateISO === todayISO) ??
-      null;
+    const pinnedPath =
+      this.pinnedSessionPath || this.options.sessionPath || null;
+    const yesterdayISO = yesterdayLocalISO();
+    const timerState = this.plugin.settings.timer;
+    const nowMs = Date.now();
+    const RECENT_UNFINISHED_MS = 4 * 60 * 60 * 1000;
+
+    let todaySummary = pinnedPath
+      ? this.allSessions.find((s) => s.path === pinnedPath) ?? null
+      : null;
+
+    if (!todaySummary) {
+      todaySummary =
+        this.allSessions.find((s) => s.dateISO === todayISO) ?? null;
+    }
+
+    if (!todaySummary) {
+      const yesterdayUnfinished = this.allSessions.find(
+        (s) =>
+          s.dateISO === yesterdayISO &&
+          !(s.durationMin && s.durationMin > 0)
+      );
+      if (yesterdayUnfinished) {
+        const timerBound =
+          timerState.sessionPath === yesterdayUnfinished.path &&
+          (timerState.endAt > nowMs ||
+            (timerState.notifiedEndAt > 0 &&
+              nowMs - timerState.notifiedEndAt < RECENT_UNFINISHED_MS));
+        const recentlyTouched =
+          nowMs - yesterdayUnfinished.file.stat.mtime < RECENT_UNFINISHED_MS;
+        if (timerBound || recentlyTouched) {
+          todaySummary = yesterdayUnfinished;
+        }
+      }
+    }
 
     const hydrated = todaySummary
       ? await hydrateWorkoutSession(this.app, todaySummary)
       : null;
     if (this.closed || token !== this.renderToken) return;
     this.activeSession = hydrated;
+    if (hydrated) {
+      this.pinnedSessionPath = hydrated.path;
+    }
 
     const draft = this.getOrCreateDraft(todayISO);
 
@@ -434,9 +469,10 @@ private renderHeader(todayISO: string, draft: SessionDraftState): void {
       formatDefaultSessionTitle(todayISO, draft.plannedExercises);
 
     left.createDiv({ cls: "my-wc-title", text: displayTitle });
+    const headerDateISO = this.activeSession?.dateISO || todayISO;
     left.createDiv({
       cls: "my-wc-subtitle",
-      text: `${formatDateWithWeekdayRu(todayISO)}${
+      text: `${formatDateWithWeekdayRu(headerDateISO)}${
         this.activeSession
           ? ` · подходов: ${this.activeSession.loggedSets.length}`
           : ""
@@ -1278,6 +1314,7 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
             todayISO,
             title
           );
+          this.pinnedSessionPath = file.path;
           this.plugin.settings.draftBySession[file.path] = draft;
           delete this.plugin.settings.draftBySession[`date:${todayISO}`];
           this.isBuilderExpanded = false;

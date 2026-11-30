@@ -52,6 +52,13 @@ export function todayLocalISO(): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
+export function yesterdayLocalISO(): string {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
 export function currentTimeHHMM(): string {
   const d = new Date();
   const p = (n: number) => String(n).padStart(2, "0");
