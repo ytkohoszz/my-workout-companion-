@@ -24,7 +24,10 @@ function sanitizeMuscleList(raw: unknown): MuscleGroup[] {
   return out;
 }
 
-function sanitizeCatalog(raw: unknown): ExerciseCatalogItem[] {
+function sanitizeCatalog(
+  raw: unknown,
+  includeMissingDefaults = true
+): ExerciseCatalogItem[] {
   const defaults = cloneDefaultCatalog();
   if (!Array.isArray(raw) || raw.length === 0) return defaults;
 
@@ -90,14 +93,16 @@ function sanitizeCatalog(raw: unknown): ExerciseCatalogItem[] {
     });
   }
 
-  for (const def of defaults) {
-    if (!seen.has(def.name.toLowerCase())) {
-      seen.add(def.name.toLowerCase());
-      out.push({
-        ...def,
-        primaryMuscles: [...(def.primaryMuscles ?? [])],
-        secondaryMuscles: [...(def.secondaryMuscles ?? [])],
-      });
+  if (includeMissingDefaults) {
+    for (const def of defaults) {
+      if (!seen.has(def.name.toLowerCase())) {
+        seen.add(def.name.toLowerCase());
+        out.push({
+          ...def,
+          primaryMuscles: [...(def.primaryMuscles ?? [])],
+          secondaryMuscles: [...(def.secondaryMuscles ?? [])],
+        });
+      }
     }
   }
 
@@ -114,7 +119,7 @@ export class ProgramStore {
     this.app = app;
     this.filePath = normalizePath(`${pluginDir}/program.json`);
     this.data = {
-      version: 3,
+      version: 5,
       catalog: cloneDefaultCatalog(),
     };
   }
@@ -130,12 +135,27 @@ export class ProgramStore {
         if (parsed && typeof parsed === "object") {
           const prevVersion =
             typeof parsed.version === "number" ? parsed.version : 0;
+          const catalog = sanitizeCatalog(parsed.catalog, prevVersion < 4);
+          if (prevVersion < 5) {
+            const calves = catalog.find(
+              (c) => c.name.toLowerCase() === "подъёмы на носки"
+            );
+            if (
+              calves &&
+              calves.primaryMuscles?.length === 1 &&
+              calves.primaryMuscles[0] === "Ноги" &&
+              (calves.secondaryMuscles?.length ?? 0) === 0
+            ) {
+              calves.primaryMuscles = [];
+              calves.secondaryMuscles = ["Ноги"];
+            }
+          }
           this.data = {
-            version: 4,
-            catalog: sanitizeCatalog(parsed.catalog),
+            version: 5,
+            catalog,
           };
           loadedFromDisk = true;
-          if (prevVersion < 4) {
+          if (prevVersion < 5) {
             await this.saveNow();
           }
         }
@@ -151,8 +171,8 @@ export class ProgramStore {
     ) {
       const leg = legacySettingsRaw as Record<string, unknown>;
       this.data = {
-        version: 3,
-        catalog: sanitizeCatalog(leg.catalog),
+        version: 5,
+        catalog: sanitizeCatalog(leg.catalog, true),
       };
       await this.saveNow();
     } else if (!loadedFromDisk) {

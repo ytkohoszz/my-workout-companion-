@@ -132,7 +132,7 @@ export async function analyzeWorkoutIntensity(
   // Группировка текущей сессии
   const curByPrKey = new Map<
     string,
-    { name: string; weight: number; best: number }
+    { name: string; variant: string; weight: number; best: number }
   >();
   const curByExKey = new Map<string, ExerciseSessionSnapshot>();
 
@@ -140,7 +140,12 @@ export async function analyzeWorkoutIntensity(
     const prKey = JSON.stringify([s.name, s.variant, s.weight]);
     const existingPr = curByPrKey.get(prKey);
     if (!existingPr || s.reps > existingPr.best) {
-      curByPrKey.set(prKey, { name: s.name, weight: s.weight, best: s.reps });
+      curByPrKey.set(prKey, {
+        name: s.name,
+        variant: s.variant,
+        weight: s.weight,
+        best: s.reps,
+      });
     }
 
     const exKey = JSON.stringify([s.name, s.variant]);
@@ -162,8 +167,10 @@ export async function analyzeWorkoutIntensity(
     const prevAllTime = allTimeBestByKey.get(prKey) ?? 0;
     if (prevAllTime > 0 && cur.best > prevAllTime) {
       const meta = getExerciseMeta(cur.name, store);
+      const varPart =
+        cur.variant && cur.variant !== "Основной" ? ` (${cur.variant})` : "";
       const wPart = cur.weight > 0 ? ` (+${cur.weight} кг)` : "";
-      records.push(`${cur.name}${wPart}: ${cur.best} ${meta.unit}`);
+      records.push(`${cur.name}${varPart}${wPart}: ${cur.best} ${meta.unit}`);
     }
   }
 

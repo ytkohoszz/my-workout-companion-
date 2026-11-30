@@ -31,6 +31,7 @@ import {
   formatShortDateRu,
   getExerciseMeta,
   hydrateWorkoutSession,
+  normalizeVariantName,
   syncWorkoutHabitToDiary,
   todayLocalISO,
 } from "./scanner";
@@ -38,10 +39,24 @@ import { formatSecondsMMSS } from "./timer";
 
 export interface PresetWorkoutExercise {
   name: string;
+  variant?: string;
   weight: number;
   sets: number;
   target?: string;
   rest?: number;
+}
+
+function parseTargetInitialReps(target?: string): number | null {
+  if (!target) return null;
+  const m = target.match(/(\d+)/);
+  if (!m || !m[1]) return null;
+  const n = Number(m[1]);
+  return Number.isFinite(n) && n >= 1 && n <= 600 ? n : null;
+}
+
+function formatVariantLabel(variant?: string): string {
+  const clean = normalizeVariantName(variant);
+  return clean !== "Основной" ? ` (${clean})` : "";
 }
 
 export interface OpenWorkoutOptions {
@@ -54,6 +69,7 @@ export class WorkoutCompanionModal extends Modal {
   private options: OpenWorkoutOptions;
   private closed = false;
   private presetApplied = false;
+  private shouldSyncRepsFromRef = false;
   private cleanups: Array<() => void> = [];
 
   private allSessions: WorkoutSessionSummary[] = [];
@@ -198,6 +214,7 @@ onOpen(): void {
     const created: SessionDraftState = {
       selectedPlanItemId: firstPlan?.id ?? "",
       selectedExName: firstPlan?.name ?? firstCat,
+      selectedVariant: normalizeVariantName(firstPlan?.variant),
       customWeight: firstPlan?.weight ?? 0,
       draftReps: 10,
       restDurationSec: firstPlan?.rest ?? 150,
@@ -211,8 +228,12 @@ onOpen(): void {
     planned: PlannedExerciseItem[],
     item: PlannedExerciseItem
   ): string {
+    const itemVar = normalizeVariantName(item.variant);
     const sameGroup = planned.filter(
-      (p) => p.name === item.name && Math.abs(p.weight - item.weight) < 0.01
+      (p) =>
+        p.name === item.name &&
+        normalizeVariantName(p.variant) === itemVar &&
+        Math.abs(p.weight - item.weight) < 0.01
     );
     if (sameGroup.length <= 1) return "";
     const idx = sameGroup.findIndex((p) => p.id === item.id);
@@ -224,15 +245,22 @@ onOpen(): void {
     item: PlannedExerciseItem
   ): number {
     if (!session) return 0;
+    const itemVar = normalizeVariantName(item.variant);
     const totalMatching = session.loggedSets.filter(
-      (s) => s.name === item.name && Math.abs(s.weight - item.weight) < 0.01
+      (s) =>
+        s.name === item.name &&
+        normalizeVariantName(s.variant) === itemVar &&
+        Math.abs(s.weight - item.weight) < 0.01
     ).length;
 
     const draft =
       this.plugin.settings.draftBySession[this.getDraftKey(todayLocalISO())];
     const planned = draft?.plannedExercises ?? [];
     const sameGroup = planned.filter(
-      (p) => p.name === item.name && Math.abs(p.weight - item.weight) < 0.01
+      (p) =>
+        p.name === item.name &&
+        normalizeVariantName(p.variant) === itemVar &&
+        Math.abs(p.weight - item.weight) < 0.01
     );
     if (sameGroup.length <= 1) return totalMatching;
 
@@ -275,34 +303,40 @@ onOpen(): void {
     ) {
       const nextPlan: PlannedExerciseItem[] = this.options.presetPlan
         .filter((p) => p && typeof p.name === "string" && p.name.trim())
-        .map((p) => ({
-          id: makePlanItemId(),
-          name: p.name.trim(),
-          weight:
-            typeof p.weight === "number" &&
-            Number.isFinite(p.weight) &&
-            p.weight >= 0
-              ? p.weight
-              : 0,
-          sets:
-            typeof p.sets === "number" && Number.isFinite(p.sets) && p.sets >= 1
-              ? Math.round(p.sets)
-              : 3,
-          target:
-            typeof p.target === "string" && p.target.trim()
-              ? p.target.trim()
-              : "MAX",
-          rest:
-            typeof p.rest === "number" && Number.isFinite(p.rest) && p.rest >= 5
-              ? Math.round(p.rest)
-              : 150,
-        }));
+        .map((p) => {
+          const normVar = normalizeVariantName(p.variant);
+          return {
+            id: makePlanItemId(),
+            name: p.name.trim(),
+            ...(normVar !== "Основной" ? { variant: normVar } : {}),
+            weight:
+              typeof p.weight === "number" &&
+              Number.isFinite(p.weight) &&
+              p.weight >= 0
+                ? p.weight
+                : 0,
+            sets:
+              typeof p.sets === "number" && Number.isFinite(p.sets) && p.sets >= 1
+                ? Math.round(p.sets)
+                : 3,
+            target:
+              typeof p.target === "string" && p.target.trim()
+                ? p.target.trim()
+                : "MAX",
+            rest:
+              typeof p.rest === "number" && Number.isFinite(p.rest) && p.rest >= 5
+                ? Math.round(p.rest)
+                : 150,
+          };
+        });
       if (nextPlan.length > 0) {
         draft.plannedExercises = nextPlan;
         draft.selectedPlanItemId = nextPlan[0]!.id;
         draft.selectedExName = nextPlan[0]!.name;
+        draft.selectedVariant = normalizeVariantName(nextPlan[0]!.variant);
         draft.customWeight = nextPlan[0]!.weight;
         draft.restDurationSec = nextPlan[0]!.rest;
+        this.shouldSyncRepsFromRef = true;
         this.plugin.timer.setDefaultDuration(nextPlan[0]!.rest);
         this.plugin.saveSettingsNow();
       }
@@ -316,31 +350,63 @@ onOpen(): void {
       if (draft.selectedPlanItemId !== foundPlan.id) {
         draft.selectedPlanItemId = foundPlan.id;
         draft.selectedExName = foundPlan.name;
+        draft.selectedVariant = normalizeVariantName(foundPlan.variant);
         draft.customWeight = foundPlan.weight;
         draft.restDurationSec = foundPlan.rest;
+      } else {
+        draft.selectedVariant = normalizeVariantName(foundPlan.variant);
       }
     } else if (!draft.selectedExName) {
       draft.selectedExName =
         this.plugin.programStore.getCatalog()[0]?.name ?? "Подтягивания";
+      draft.selectedVariant = "Основной";
     }
 
     if (!hydrated || draft.plannedExercises.length === 0) {
       this.isBuilderExpanded = true;
     }
 
+    const activeVariant = normalizeVariantName(draft.selectedVariant);
     this.prevRef = await findPreviousExerciseResult(
       this.app,
       this.allSessions,
       hydrated?.path ?? "",
       draft.selectedExName,
-      draft.customWeight
+      draft.customWeight,
+      activeVariant
     );
     if (this.closed || token !== this.renderToken) return;
 
-    const hasSetsForThisEx = hydrated?.loggedSets.some(
-      (s) => s.name === draft.selectedExName
+    const todayMatching = hydrated?.loggedSets.filter(
+      (s) =>
+        s.name === draft.selectedExName &&
+        normalizeVariantName(s.variant) === activeVariant &&
+        Math.abs(s.weight - draft.customWeight) < 0.01
     );
-    if (!hasSetsForThisEx && this.prevRef && draft.draftReps === 10) {
+    const hasSetsForThisEx = Boolean(todayMatching && todayMatching.length > 0);
+    if (this.shouldSyncRepsFromRef) {
+      const lastToday = hasSetsForThisEx
+        ? todayMatching![todayMatching!.length - 1]
+        : null;
+      const activePlanForReps = draft.plannedExercises.find(
+        (p) => p.id === draft.selectedPlanItemId
+      );
+      const targetNum = parseTargetInitialReps(activePlanForReps?.target);
+      const exMetaForReps = getExerciseMeta(
+        draft.selectedExName,
+        this.plugin.programStore
+      );
+      if (lastToday) {
+        draft.draftReps = lastToday.reps;
+      } else if (this.prevRef) {
+        draft.draftReps = this.prevRef.lastReps;
+      } else if (targetNum !== null) {
+        draft.draftReps = targetNum;
+      } else {
+        draft.draftReps = exMetaForReps.field === "секунды" ? 30 : 10;
+      }
+      this.shouldSyncRepsFromRef = false;
+    } else if (!hasSetsForThisEx && this.prevRef && draft.draftReps === 10) {
       draft.draftReps = this.prevRef.lastReps;
     }
 
@@ -741,8 +807,10 @@ private renderHeader(todayISO: string, draft: SessionDraftState): void {
     draft.plannedExercises.push(newItem);
     draft.selectedPlanItemId = newItem.id;
     draft.selectedExName = newItem.name;
+    draft.selectedVariant = "Основной";
     draft.customWeight = newItem.weight;
     draft.restDurationSec = newItem.rest;
+    this.shouldSyncRepsFromRef = true;
     this.plugin.requestSaveSettings();
     void this.refreshAll();
   }
@@ -786,13 +854,14 @@ private renderWorkoutBuilderSection(draft: SessionDraftState): void {
         const isCurrent = draft.selectedPlanItemId === item.id;
         const isCompleted = done >= item.sets;
         const wStr = item.weight > 0 ? ` +${item.weight}` : "";
+        const varStr = formatVariantLabel(item.variant);
         const seriesTag = this.getSeriesIndexLabel(draft.plannedExercises, item);
         const chip = chipsBar.createEl("button", {
           cls:
             "my-wc-plan-chip" +
             (isCurrent ? " is-active" : "") +
             (isCompleted ? " is-done" : ""),
-          text: `${item.name}${wStr}${seriesTag} · ${done}/${item.sets}`,
+          text: `${item.name}${varStr}${wStr}${seriesTag} · ${done}/${item.sets}`,
           attr: {
             type: "button",
             title: `Цель: ${item.target}, отдых ${item.rest} с`,
@@ -801,8 +870,10 @@ private renderWorkoutBuilderSection(draft: SessionDraftState): void {
         chip.onclick = () => {
           draft.selectedPlanItemId = item.id;
           draft.selectedExName = item.name;
+          draft.selectedVariant = normalizeVariantName(item.variant);
           draft.customWeight = item.weight;
           draft.restDurationSec = item.rest;
+          this.shouldSyncRepsFromRef = true;
           this.plugin.timer.setDefaultDuration(item.rest);
           this.plugin.requestSaveSettings();
           void this.refreshAll();
@@ -970,6 +1041,7 @@ private renderWorkoutBuilderSection(draft: SessionDraftState): void {
         }
         exSel.onchange = () => {
           item.name = exSel.value;
+          delete item.variant;
           const nextMeta = getExerciseMeta(item.name, this.plugin.programStore);
           const nextUsesWeight =
             nextMeta.useWeight !== undefined
@@ -980,7 +1052,9 @@ private renderWorkoutBuilderSection(draft: SessionDraftState): void {
           }
           if (draft.selectedPlanItemId === item.id) {
             draft.selectedExName = item.name;
+            draft.selectedVariant = "Основной";
             if (!nextUsesWeight) draft.customWeight = 0;
+            this.shouldSyncRepsFromRef = true;
           }
           this.plugin.requestSaveSettings();
           void this.refreshAll();
@@ -1029,8 +1103,10 @@ const rowTools = topBar.createDiv("my-wc-plan-item-tools");
             draft.selectedPlanItemId = fallback?.id ?? "";
             if (fallback) {
               draft.selectedExName = fallback.name;
+              draft.selectedVariant = normalizeVariantName(fallback.variant);
               draft.customWeight = fallback.weight;
               draft.restDurationSec = fallback.rest;
+              this.shouldSyncRepsFromRef = true;
             }
           }
           this.plugin.requestSaveSettings();
@@ -1197,6 +1273,9 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
       draft.selectedExName ||
       catalog[0]?.name ||
       "Подтягивания";
+    const selectedVariant = normalizeVariantName(
+      activePlanItem?.variant ?? draft.selectedVariant
+    );
     const exMeta = getExerciseMeta(selectedExName, this.plugin.programStore);
 
     const loggerCard = this.loggerHostEl.createDiv("my-wc-logger-card");
@@ -1220,10 +1299,11 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
         const wPart = pUsesWeight
           ? `${p.weight > 0 ? `+${p.weight} кг` : "свой вес"} · `
           : "";
+        const varPart = formatVariantLabel(p.variant);
         const seriesTag = this.getSeriesIndexLabel(draft.plannedExercises, p);
         const o = planGroup.createEl("option", {
           value: `plan:${p.id}`,
-          text: `${p.name}${seriesTag} (${wPart}${done}/${p.sets} · ${p.target})`,
+          text: `${p.name}${varPart}${seriesTag} (${wPart}${done}/${p.sets} · ${p.target})`,
         });
         if (activePlanItem && activePlanItem.id === p.id) {
           o.selected = true;
@@ -1252,6 +1332,7 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
         if (found) {
           draft.selectedPlanItemId = found.id;
           draft.selectedExName = found.name;
+          draft.selectedVariant = normalizeVariantName(found.variant);
           draft.customWeight = found.weight;
           draft.restDurationSec = found.rest;
         }
@@ -1259,7 +1340,9 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
         const name = val.slice(4);
         draft.selectedPlanItemId = "";
         draft.selectedExName = name;
+        draft.selectedVariant = "Основной";
       }
+      this.shouldSyncRepsFromRef = true;
       if (this.plugin.settings.timer.endAt <= Date.now()) {
         this.plugin.settings.timer.durationSec = draft.restDurationSec;
       }
@@ -1433,6 +1516,7 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
           .filter(
             (s) =>
               s.name === selectedExName &&
+              normalizeVariantName(s.variant) === selectedVariant &&
               Math.abs(s.weight - weightVal) < 0.01
           )
           .reduce((m, s) => Math.max(m, s.reps), 0);
@@ -1449,7 +1533,7 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
           selectedExName,
           repsVal,
           weightVal,
-          "Основной"
+          selectedVariant
         );
 
         draft.customWeight = weightVal;
@@ -1471,9 +1555,11 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
             if (nextItem) {
               draft.selectedPlanItemId = nextItem.id;
               draft.selectedExName = nextItem.name;
+              draft.selectedVariant = normalizeVariantName(nextItem.variant);
               draft.customWeight = nextItem.weight;
               draft.restDurationSec = nextItem.rest;
-              switchedToNextMsg = ` · далее: ${nextItem.name}`;
+              this.shouldSyncRepsFromRef = true;
+              switchedToNextMsg = ` · далее: ${nextItem.name}${formatVariantLabel(nextItem.variant)}`;
             }
           }
         }
@@ -1518,6 +1604,7 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
         string,
         {
           name: string;
+          variant: string;
           weight: number;
           unit: string;
           sum: number;
@@ -1527,11 +1614,13 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
 
       for (const s of session.loggedSets) {
         const meta = getExerciseMeta(s.name, this.plugin.programStore);
-        const key = `${s.name}__${s.weight}`;
+        const normVar = normalizeVariantName(s.variant);
+        const key = `${s.name}__${normVar}__${s.weight}`;
         let group = grouped.get(key);
         if (!group) {
           group = {
             name: s.name,
+            variant: normVar,
             weight: s.weight,
             unit: meta.unit,
             sum: 0,
@@ -1548,7 +1637,7 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
         const row = groupsList.createDiv("my-wc-group-row");
         const rowHead = row.createDiv("my-wc-group-head");
         const nameWrap = rowHead.createDiv("my-wc-group-name");
-        nameWrap.createSpan({ text: g.name });
+        nameWrap.createSpan({ text: `${g.name}${formatVariantLabel(g.variant)}` });
         if (g.weight > 0) {
           nameWrap.createSpan({
             cls: "my-wc-group-weight",

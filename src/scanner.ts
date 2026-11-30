@@ -20,7 +20,12 @@ import {
 import type { ProgramStore } from "./program-store";
 
 const SET_LINE_REGEX =
-  /-\s*\(упражнение::\s*([^)]+)\)\s*\((повторы|секунды)::\s*(\d+(?:[.,]\d+)?)\)\s*\(доп_вес_кг::\s*([\d.,]+)\)\s*\(вариант::\s*([^)]+)\)/;
+  /-\s*\(упражнение::\s*([^)]+)\)\s*\((повторы|секунды)::\s*(\d+(?:[.,]\d+)?)\)\s*(?:\(доп_вес_кг::\s*([^)]*)\)\s*)?(?:\(вариант::\s*([^)]*)\))?/;
+
+export function normalizeVariantName(variant?: string): string {
+  const clean = (variant ?? "").trim();
+  return clean && clean !== "Основной" ? clean : "Основной";
+}
 
 export function getExerciseMeta(
   name: string,
@@ -141,8 +146,13 @@ export function parseSetsFromContent(content: string): LoggedWorkoutSet[] {
     const field: ExerciseFieldKind =
       fieldRaw === "секунды" ? "секунды" : "повторы";
     const val = Number((m[3] ?? "").replace(",", "."));
-    const weight = Number((m[4] ?? "").replace(",", "."));
-    const variant = (m[5] ?? "").trim() || "Основной";
+    const rawW = (m[4] ?? "")
+      .trim()
+      .replace(/^\+/, "")
+      .replace(/\s*кг$/i, "")
+      .replace(",", ".");
+    const weight = rawW ? Number(rawW) : 0;
+    const variant = normalizeVariantName(m[5]);
     if (
       name &&
       Number.isFinite(val) &&
@@ -235,7 +245,8 @@ export function buildPlanFromLoggedSets(
   const order: PlannedExerciseItem[] = [];
 
   for (const s of sets) {
-    const key = `${s.name}__${s.weight}`;
+    const normVar = normalizeVariantName(s.variant);
+    const key = `${s.name}__${normVar}__${s.weight}`;
     const existing = map.get(key);
     if (existing) {
       existing.sets += 1;
@@ -243,6 +254,7 @@ export function buildPlanFromLoggedSets(
       const item: PlannedExerciseItem = {
         id: makePlanItemId(),
         name: s.name,
+        ...(normVar !== "Основной" ? { variant: normVar } : {}),
         weight: s.weight,
         sets: 1,
         target: "MAX",
@@ -269,9 +281,11 @@ export async function findPreviousExerciseResult(
   allSessions: WorkoutSessionSummary[],
   currentSessionPath: string,
   exerciseName: string,
-  targetWeight: number
+  targetWeight: number,
+  targetVariant = "Основной"
 ): Promise<PreviousExerciseReference | null> {
   const candidates = allSessions.filter((s) => s.path !== currentSessionPath);
+  const normTargetVariant = normalizeVariantName(targetVariant);
 
   let latestExact: { dateISO: string; sets: number[]; best: number } | null =
     null;
@@ -291,7 +305,9 @@ export async function findPreviousExerciseResult(
       continue;
     }
     const sets = parseSetsFromContent(content).filter(
-      (s) => s.name === exerciseName
+      (s) =>
+        s.name === exerciseName &&
+        normalizeVariantName(s.variant) === normTargetVariant
     );
     if (sets.length === 0) continue;
 

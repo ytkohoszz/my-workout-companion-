@@ -20,12 +20,14 @@ function sanitizeDraftPlanList(raw: unknown): PlannedExerciseItem[] {
     const e = item as Record<string, unknown>;
     const name = typeof e.name === "string" ? e.name.trim() : "";
     if (!name) continue;
+    const rawVariant = typeof e.variant === "string" ? e.variant.trim() : "";
     out.push({
       id:
         typeof e.id === "string" && e.id.trim()
           ? e.id.trim()
           : makePlanItemId(),
       name,
+      ...(rawVariant && rawVariant !== "Основной" ? { variant: rawVariant } : {}),
       weight:
         typeof e.weight === "number" && Number.isFinite(e.weight) && e.weight >= 0
           ? e.weight
@@ -83,12 +85,17 @@ function migrateSettings(raw: unknown): WorkoutPluginSettings {
             : typeof d.selectedExKey === "string"
               ? d.selectedExKey.split("__")[0] ?? "Подтягивания"
               : "Подтягивания";
+        const cleanSelVariant =
+          typeof d.selectedVariant === "string" && d.selectedVariant.trim()
+            ? d.selectedVariant.trim()
+            : "Основной";
         draftBySession[k] = {
           selectedPlanItemId:
             typeof d.selectedPlanItemId === "string"
               ? d.selectedPlanItemId
               : "",
           selectedExName: fallbackName,
+          selectedVariant: cleanSelVariant,
           customWeight:
             typeof d.customWeight === "number" ? d.customWeight : 0,
           draftReps: typeof d.draftReps === "number" ? d.draftReps : 10,

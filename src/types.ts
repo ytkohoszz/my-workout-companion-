@@ -86,6 +86,7 @@ export interface ExerciseCatalogItem {
 export interface PlannedExerciseItem {
   id: string;
   name: string;
+  variant?: string;
   weight: number;
   sets: number;
   target: string;
@@ -236,8 +237,8 @@ export const EXERCISES_CATALOG: readonly ExerciseCatalogItem[] = [
     field: "повторы",
     defaultTarget: "15–20",
     defaultRest: 75,
-    primaryMuscles: ["Ноги"],
-    secondaryMuscles: [],
+    primaryMuscles: [],
+    secondaryMuscles: ["Ноги"],
   },
   {
     name: "Вис на турнике",
@@ -359,6 +360,7 @@ export interface ActiveRestTimerState {
 export interface SessionDraftState {
   selectedPlanItemId: string;
   selectedExName: string;
+  selectedVariant?: string;
   customWeight: number;
   draftReps: number;
   restDurationSec: number;
