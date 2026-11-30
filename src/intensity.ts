@@ -167,6 +167,7 @@ export async function analyzeWorkoutIntensity(
     const prevAllTime = allTimeBestByKey.get(prKey) ?? 0;
     if (prevAllTime > 0 && cur.best > prevAllTime) {
       const meta = getExerciseMeta(cur.name, store);
+      if (meta.field === "секунды" || !meta.trackRecords) continue;
       const varPart =
         cur.variant && cur.variant !== "Основной" ? ` (${cur.variant})` : "";
       const wPart = cur.weight > 0 ? ` (+${cur.weight} кг)` : "";

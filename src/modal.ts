@@ -82,6 +82,7 @@ export class WorkoutCompanionModal extends Modal {
   private newExNameDraft = "";
   private newExFieldDraft: "повторы" | "секунды" = "повторы";
   private newExUseWeightDraft = true;
+  private newExTrackRecordsDraft = false;
   private newExPrimaryMuscles: MuscleGroup[] = [];
   private newExSecondaryMuscles: MuscleGroup[] = [];
   private lastRecordSetLineIndex: number | null = null;
@@ -951,11 +952,33 @@ private renderWorkoutBuilderSection(draft: SessionDraftState): void {
         this.newExUseWeightDraft = weightChk.checked;
       };
 
+      const recToggleLabel = customBox.createEl("label", {
+        cls: "my-wc-inline-check",
+        attr: { title: "Учитывать упражнение в рекордах" },
+      });
+      const recChk = recToggleLabel.createEl("input", {
+        attr: { type: "checkbox" },
+      });
+      recChk.checked =
+        this.newExTrackRecordsDraft && this.newExFieldDraft !== "секунды";
+      recChk.disabled = this.newExFieldDraft === "секунды";
+      recToggleLabel.createSpan({ text: "Рекорды" });
+      recChk.onchange = () => {
+        this.newExTrackRecordsDraft = recChk.checked;
+      };
+
       kindSel.onchange = () => {
         this.newExFieldDraft =
           kindSel.value === "секунды" ? "секунды" : "повторы";
         this.newExUseWeightDraft = this.newExFieldDraft !== "секунды";
         weightChk.checked = this.newExUseWeightDraft;
+        if (this.newExFieldDraft === "секунды") {
+          this.newExTrackRecordsDraft = false;
+          recChk.checked = false;
+          recChk.disabled = true;
+        } else {
+          recChk.disabled = false;
+        }
       };
 
       const saveExBtn = customBox.createEl("button", {
@@ -969,7 +992,8 @@ private renderWorkoutBuilderSection(draft: SessionDraftState): void {
           this.newExFieldDraft,
           this.newExUseWeightDraft,
           this.newExPrimaryMuscles,
-          this.newExSecondaryMuscles
+          this.newExSecondaryMuscles,
+          this.newExTrackRecordsDraft
         );
         if (!created) {
           new Notice("Введи название упражнения.");
@@ -978,6 +1002,7 @@ private renderWorkoutBuilderSection(draft: SessionDraftState): void {
         this.newExNameDraft = "";
         this.newExFieldDraft = "повторы";
         this.newExUseWeightDraft = true;
+        this.newExTrackRecordsDraft = false;
         this.newExPrimaryMuscles = [];
         this.newExSecondaryMuscles = [];
         this.isNewExerciseFormOpen = false;
@@ -1362,8 +1387,10 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
       const refBar = loggerCard.createDiv("my-wc-prev-ref");
       const wStr =
         this.prevRef.weight > 0 ? `+${this.prevRef.weight} кг` : "свой вес";
+      const isRecordEligible =
+        exMeta.field !== "секунды" && Boolean(exMeta.trackRecords);
       const prText =
-        this.prevRef.allTimeBestForExactWeight > 0
+        isRecordEligible && this.prevRef.allTimeBestForExactWeight > 0
           ? ` · рекорд на этом весе: ${this.prevRef.allTimeBestForExactWeight} ${exMeta.unit}`
           : "";
       refBar.setText(
@@ -1528,8 +1555,11 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
               Math.abs(s.weight - weightVal) < 0.01
           )
           .reduce((m, s) => Math.max(m, s.reps), 0);
+        const isRecordEligible =
+          exMeta.field !== "секунды" && Boolean(exMeta.trackRecords);
         const baselineBest = Math.max(prevBestOnSameWeight, currentSessionBest);
-        const isNewRecord = baselineBest > 0 && repsVal > baselineBest;
+        const isNewRecord =
+          isRecordEligible && baselineBest > 0 && repsVal > baselineBest;
 
         const restToStart = draft.restDurationSec || 120;
 

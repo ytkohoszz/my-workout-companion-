@@ -8,6 +8,7 @@ export class CatalogAndTemplatesEditor {
   private newExName = "";
   private newExField: "повторы" | "секунды" = "повторы";
   private newExUseWeight = true;
+  private newExTrackRecords = false;
   private newExPrimary: MuscleGroup[] = [];
   private newExSecondary: MuscleGroup[] = [];
   private openMuscleEditors = new Set<string>();
@@ -106,10 +107,31 @@ export class CatalogAndTemplatesEditor {
       this.newExUseWeight = addWeightChk.checked;
     };
 
+    const addRecLbl = addRow.createEl("label", {
+      cls: "my-wc-inline-check",
+      attr: { title: "Учитывать упражнение в таблице рекордов" },
+    });
+    const addRecChk = addRecLbl.createEl("input", {
+      attr: { type: "checkbox" },
+    });
+    addRecChk.checked = this.newExTrackRecords && this.newExField !== "секунды";
+    addRecChk.disabled = this.newExField === "секунды";
+    addRecLbl.createSpan({ text: "Рекорды" });
+    addRecChk.onchange = () => {
+      this.newExTrackRecords = addRecChk.checked;
+    };
+
     kindSel.onchange = () => {
       this.newExField = kindSel.value === "секунды" ? "секунды" : "повторы";
       this.newExUseWeight = this.newExField !== "секунды";
       addWeightChk.checked = this.newExUseWeight;
+      if (this.newExField === "секунды") {
+        this.newExTrackRecords = false;
+        addRecChk.checked = false;
+        addRecChk.disabled = true;
+      } else {
+        addRecChk.disabled = false;
+      }
     };
 
     const addBtn = addRow.createEl("button", {
@@ -128,11 +150,13 @@ export class CatalogAndTemplatesEditor {
         this.newExField,
         this.newExUseWeight,
         this.newExPrimary,
-        this.newExSecondary
+        this.newExSecondary,
+        this.newExTrackRecords
       );
       this.newExName = "";
       this.newExField = "повторы";
       this.newExUseWeight = true;
+      this.newExTrackRecords = false;
       this.newExPrimary = [];
       this.newExSecondary = [];
       new Notice(`Добавлено упражнение: «${clean}»`);
@@ -207,6 +231,21 @@ export class CatalogAndTemplatesEditor {
       weightChk.onchange = () => {
         this.plugin.programStore.toggleUseWeight(item.name, weightChk.checked);
       };
+
+      if (item.field !== "секунды") {
+        const recLbl = row.createEl("label", {
+          cls: "my-wc-inline-check",
+          attr: { title: "Учитывать в таблице рекордов и уведомлениях о PR" },
+        });
+        const recChk = recLbl.createEl("input", {
+          attr: { type: "checkbox" },
+        });
+        recChk.checked = Boolean(item.trackRecords);
+        recLbl.createSpan({ text: "Рекорды" });
+        recChk.onchange = () => {
+          this.plugin.programStore.toggleTrackRecords(item.name, recChk.checked);
+        };
+      }
 
       const delBtn = row.createEl("button", {
         cls: "my-wc-btn",

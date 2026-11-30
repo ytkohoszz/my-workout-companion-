@@ -67,6 +67,11 @@ function sanitizeCatalog(
         typeof c.useWeight === "boolean"
           ? c.useWeight
           : defMatch?.useWeight ?? !isSec,
+      trackRecords: isSec
+        ? false
+        : typeof c.trackRecords === "boolean"
+          ? c.trackRecords
+          : Boolean(defMatch?.trackRecords),
       defaultWeight:
         typeof c.defaultWeight === "number"
           ? c.defaultWeight
@@ -198,12 +203,15 @@ export class ProgramStore {
     field: "повторы" | "секунды",
     useWeight?: boolean,
     primaryMuscles?: MuscleGroup[],
-    secondaryMuscles?: MuscleGroup[]
+    secondaryMuscles?: MuscleGroup[],
+    trackRecords?: boolean
   ): ExerciseCatalogItem | null {
     const clean = name.replace(/\s+/g, " ").trim();
     if (!clean) return null;
     const resolvedUseWeight =
       typeof useWeight === "boolean" ? useWeight : field !== "секунды";
+    const resolvedTrackRecords =
+      field === "секунды" ? false : Boolean(trackRecords);
     const cleanPrimary = sanitizeMuscleList(primaryMuscles);
     const primarySet = new Set<MuscleGroup>(cleanPrimary);
     const cleanSecondary = sanitizeMuscleList(secondaryMuscles).filter(
@@ -214,6 +222,9 @@ export class ProgramStore {
     if (existing) {
       existing.isQuickBase = true;
       existing.useWeight = resolvedUseWeight;
+      if (typeof trackRecords === "boolean") {
+        existing.trackRecords = resolvedTrackRecords;
+      }
       if (cleanPrimary.length > 0 || cleanSecondary.length > 0) {
         existing.primaryMuscles = cleanPrimary;
         existing.secondaryMuscles = cleanSecondary;
@@ -227,6 +238,7 @@ export class ProgramStore {
       field,
       unit: field === "секунды" ? "с" : "повт.",
       useWeight: resolvedUseWeight,
+      trackRecords: resolvedTrackRecords,
       defaultWeight: 0,
       defaultSets: 4,
       defaultTarget: "MAX",
@@ -270,6 +282,14 @@ export class ProgramStore {
     if (item) {
       item.useWeight = enabled;
       if (!enabled) item.defaultWeight = 0;
+      this.requestSave();
+    }
+  }
+
+  toggleTrackRecords(name: string, enabled: boolean): void {
+    const item = this.findExercise(name);
+    if (item) {
+      item.trackRecords = item.field === "секунды" ? false : enabled;
       this.requestSave();
     }
   }

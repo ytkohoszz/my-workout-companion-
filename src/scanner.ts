@@ -412,9 +412,10 @@ export async function computeAllExerciseRecords(
     }
 
     for (const [key, g] of perSessionMax.entries()) {
+      const meta = getExerciseMeta(g.name, store);
+      if (meta.field === "секунды" || !meta.trackRecords) continue;
       let entry = byKey.get(key);
       if (!entry) {
-        const meta = getExerciseMeta(g.name, store);
         entry = {
           name: g.name,
           variant: g.variant,
