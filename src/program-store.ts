@@ -1,4 +1,4 @@
-import { App, normalizePath } from "obsidian";
+import { App, Notice, normalizePath } from "obsidian";
 import {
   ExerciseCatalogItem,
   MUSCLE_GROUPS,
@@ -6,6 +6,8 @@ import {
   ProgramStoreData,
   cloneDefaultCatalog,
 } from "./types";
+
+import { stripParens } from "./scanner";
 
 const MUSCLE_SET = new Set<string>(MUSCLE_GROUPS);
 
@@ -29,7 +31,7 @@ function sanitizeCatalog(
   includeMissingDefaults = true
 ): ExerciseCatalogItem[] {
   const defaults = cloneDefaultCatalog();
-  if (!Array.isArray(raw) || raw.length === 0) return defaults;
+  if (!Array.isArray(raw)) return defaults;
 
   const out: ExerciseCatalogItem[] = [];
   const seen = new Set<string>();
@@ -132,11 +134,22 @@ export class ProgramStore {
   async load(legacySettingsRaw?: unknown): Promise<void> {
     const adapter = this.app.vault.adapter;
     let loadedFromDisk = false;
+    let corrupted = false;
 
     try {
       if (await adapter.exists(this.filePath)) {
         const rawText = await adapter.read(this.filePath);
-        const parsed = JSON.parse(rawText) as Record<string, unknown>;
+        let parsed: Record<string, unknown> | null = null;
+        try {
+          parsed = JSON.parse(rawText) as Record<string, unknown>;
+        } catch {
+          corrupted = true;
+          try {
+            await adapter.write(`${this.filePath}.bak`, rawText);
+          } catch {
+            // не удалось сохранить копию
+          }
+        }
         if (parsed && typeof parsed === "object") {
           const prevVersion =
             typeof parsed.version === "number" ? parsed.version : 0;
@@ -167,6 +180,12 @@ export class ProgramStore {
       }
     } catch {
       loadedFromDisk = false;
+    }
+
+    if (corrupted) {
+      new Notice(
+        "Не удалось прочитать program.json. Копия сохранена в program.json.bak"
+      );
     }
 
     if (
@@ -206,7 +225,7 @@ export class ProgramStore {
     secondaryMuscles?: MuscleGroup[],
     trackRecords?: boolean
   ): ExerciseCatalogItem | null {
-    const clean = name.replace(/\s+/g, " ").trim();
+    const clean = stripParens(name);
     if (!clean) return null;
     const resolvedUseWeight =
       typeof useWeight === "boolean" ? useWeight : field !== "секунды";

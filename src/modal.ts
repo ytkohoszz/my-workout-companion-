@@ -114,8 +114,6 @@ export class WorkoutCompanionModal extends Modal {
     this.plugin = plugin;
     this.options = options;
     this.pinnedSessionPath = options.sessionPath ?? null;
-    (this as unknown as { shouldRestoreSelection?: boolean }).shouldRestoreSelection =
-      false;
   }
 
   private focusSafeContainer(): void {
@@ -1739,7 +1737,19 @@ private renderBody(todayISO: string, draft: SessionDraftState): void {
           setIcon(delBtn, "x");
           delBtn.onclick = async () => {
             delBtn.disabled = true;
-            await deleteSetFromWorkoutFile(this.app, session.file, s.lineIndex);
+            try {
+              await deleteSetFromWorkoutFile(
+                this.app,
+                session.file,
+                s.lineIndex,
+                s
+              );
+            } catch (err: unknown) {
+              new Notice(
+                "Ошибка удаления подхода: " +
+                  (err instanceof Error ? err.message : String(err))
+              );
+            }
             await this.refreshAll();
           };
         }

@@ -1,7 +1,6 @@
 import { App, TFile, normalizePath } from "obsidian";
 import {
   DAYS_FULL,
-  DAYS_SHORT,
   EXERCISES_CATALOG,
   ExerciseCatalogItem,
   ExerciseFieldKind,
@@ -21,6 +20,11 @@ import type { ProgramStore } from "./program-store";
 
 const SET_LINE_REGEX =
   /-\s*\(упражнение::\s*([^)]+)\)\s*\((повторы|секунды)::\s*(\d+(?:[.,]\d+)?)\)\s*(?:\(доп_вес_кг::\s*([^)]*)\)\s*)?(?:\(вариант::\s*([^)]*)\))?/;
+
+// Скобки ломают разбор строки подхода (SET_LINE_REGEX)
+export function stripParens(s: string): string {
+  return s.replace(/[()]/g, " ").replace(/\s+/g, " ").trim();
+}
 
 export function normalizeVariantName(variant?: string): string {
   const clean = (variant ?? "").trim();
@@ -665,7 +669,9 @@ export async function appendSetToWorkoutFile(
   const curContent = await app.vault.read(session.file);
   const prefix =
     curContent.length > 0 && !curContent.endsWith("\n") ? "\n" : "";
-  const line = `${prefix}- (упражнение:: ${exerciseName}) (${meta.field}:: ${repsOrSec}) (доп_вес_кг:: ${weightKg}) (вариант:: ${variant})\n`;
+  const safeName = stripParens(exerciseName);
+  const safeVariant = stripParens(variant) || "Основной";
+  const line = `${prefix}- (упражнение:: ${safeName}) (${meta.field}:: ${repsOrSec}) (доп_вес_кг:: ${weightKg}) (вариант:: ${safeVariant})\n`;
   await app.vault.append(session.file, line);
   await syncWorkoutHabitToDiary(
     app,
@@ -677,14 +683,43 @@ export async function appendSetToWorkoutFile(
 export async function deleteSetFromWorkoutFile(
   app: App,
   file: TFile,
-  lineIndex: number
+  lineIndex: number,
+  expected?: LoggedWorkoutSet
 ): Promise<void> {
   const raw = await app.vault.read(file);
+  const eol = raw.includes("\r\n") ? "\r\n" : "\n";
   const lines = raw.split(/\r?\n/);
-  if (lineIndex < 0 || lineIndex >= lines.length) return;
-  if (!SET_LINE_REGEX.test(lines[lineIndex] ?? "")) return;
-  lines.splice(lineIndex, 1);
-  await app.vault.modify(file, lines.join("\n"));
+
+  const matches = (line: string): boolean => {
+    const parsed = parseSetsFromContent(line)[0];
+    if (!parsed) return false;
+    if (!expected) return true;
+    return (
+      parsed.name === expected.name &&
+      parsed.field === expected.field &&
+      parsed.reps === expected.reps &&
+      parsed.weight === expected.weight &&
+      normalizeVariantName(parsed.variant) ===
+        normalizeVariantName(expected.variant)
+    );
+  };
+
+  let target = -1;
+  if (lineIndex >= 0 && lineIndex < lines.length && matches(lines[lineIndex] ?? "")) {
+    target = lineIndex;
+  } else if (expected) {
+    // файл изменился после последнего чтения — ищем ближайшую такую же запись
+    let bestDist = Infinity;
+    lines.forEach((l, i) => {
+      if (matches(l) && Math.abs(i - lineIndex) < bestDist) {
+        bestDist = Math.abs(i - lineIndex);
+        target = i;
+      }
+    });
+  }
+  if (target === -1) return;
+  lines.splice(target, 1);
+  await app.vault.modify(file, lines.join(eol));
 }
 
 export function computeSessionDurationMinutes(

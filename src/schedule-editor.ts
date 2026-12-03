@@ -145,7 +145,7 @@ export class CatalogAndTemplatesEditor {
         new Notice("Введи название упражнения.");
         return;
       }
-      this.plugin.programStore.addCustomExercise(
+      const created = this.plugin.programStore.addCustomExercise(
         clean,
         this.newExField,
         this.newExUseWeight,
@@ -159,7 +159,7 @@ export class CatalogAndTemplatesEditor {
       this.newExTrackRecords = false;
       this.newExPrimary = [];
       this.newExSecondary = [];
-      new Notice(`Добавлено упражнение: «${clean}»`);
+      new Notice(`Добавлено упражнение: «${created?.name ?? clean}»`);
       this.render();
     };
 
