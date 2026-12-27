@@ -144,9 +144,9 @@
 }
 
 .my-wc-modal button.my-wc-mode-btn {
-  height: 29px !important;
-  min-height: 29px !important;
-  padding: 0 12px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 11px !important;
   border-radius: 7.5px !important;
   background: transparent !important;
   box-shadow: none !important;
@@ -158,6 +158,30 @@
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
+  gap: 6px;
+}
+
+.my-wc-mode-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.8;
+}
+
+.my-wc-mode-ico svg.svg-icon,
+.my-wc-mode-ico svg.lucide {
+  width: 13px !important;
+  height: 13px !important;
+  min-width: 13px !important;
+  min-height: 13px !important;
+}
+
+.my-wc-tab-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--color-green, #4aab80);
+  flex-shrink: 0;
 }
 
 .my-wc-modal button.my-wc-mode-btn:hover {
@@ -183,13 +207,17 @@
 
 .my-wc-modal.is-mode-advisor .my-wc-workspace,
 .my-wc-modal.is-mode-advisor .my-wc-finish-host,
+.my-wc-modal.is-mode-free .my-wc-workspace,
+.my-wc-modal.is-mode-free .my-wc-finish-host,
 .my-wc-modal.is-mode-catalog .my-wc-workspace,
 .my-wc-modal.is-mode-catalog .my-wc-finish-host {
   display: none !important;
 }
 
+.my-wc-free-host:empty,
 .my-wc-advisor-host:empty,
-.my-wc-catalog-host:empty {
+.my-wc-catalog-host:empty,
+.my-wc-timer-card.is-hidden {
   display: none !important;
 }
 
@@ -284,6 +312,46 @@
   color: color-mix(in oklab, var(--color-orange, #e5a158) 82%, var(--text-normal));
 }
 
+.my-wc-context-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.my-wc-context-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: var(--font-semi-medium, 500);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  color: var(--icon-color, var(--text-muted));
+  background: var(--wc-island-bg);
+  box-shadow: inset 0 0 0 0.5px var(--wc-border-strong);
+}
+
+.my-wc-context-pill.is-ready {
+  color: color-mix(in oklab, var(--color-green, #4aab80) 80%, var(--text-normal));
+  background: color-mix(in oklab, var(--color-green, #4aab80) 10%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--color-green, #4aab80) 32%, transparent);
+}
+
+.my-wc-context-pill.is-gentle {
+  color: color-mix(in oklab, var(--color-orange, #e5a158) 86%, var(--text-normal));
+  background: color-mix(in oklab, var(--color-orange, #e5a158) 12%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--color-orange, #e5a158) 38%, transparent);
+}
+
+.my-wc-context-pill.is-accent {
+  color: var(--wc-accent-1);
+  background: var(--wc-accent-4);
+  box-shadow: inset 0 0 0 0.5px var(--wc-accent-3);
+}
+
 .my-wc-header-actions {
   display: flex;
   align-items: center;
@@ -299,7 +367,10 @@
 .my-wc-empty-box,
 .my-wc-set-card,
 .my-wc-advisor-summary-card,
-.my-wc-advisor-plan-card {
+.my-wc-advisor-plan-card,
+.my-wc-free-picker-card,
+.my-wc-free-proposal-card,
+.my-wc-free-plan-card {
   background: var(--wc-island-bg);
   border: none;
   border-radius: calc(var(--radius-ml, 14px) + 2px);
@@ -733,6 +804,41 @@
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
   text-align: center;
+  line-height: 1.4;
+}
+
+.my-wc-muscle-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.my-wc-muscle-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.69rem;
+  font-weight: var(--font-semi-medium, 500);
+  color: var(--icon-color, var(--text-muted));
+  background: var(--wc-well-bg);
+  box-shadow: inset 0 0 0 0.5px var(--wc-border-strong);
+}
+
+.my-wc-start-secondary-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.my-wc-start-secondary-row button.my-wc-btn {
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ---------- План тренировки и серии ---------- */
@@ -1139,6 +1245,32 @@
   text-align: right;
 }
 
+.my-wc-series-sets-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.71rem;
+  font-weight: var(--font-semibold, 600);
+  font-variant-numeric: tabular-nums;
+  color: var(--icon-color, var(--text-muted));
+  background: var(--wc-island-bg);
+  box-shadow: inset 0 0 0 0.5px var(--wc-border-strong);
+  white-space: nowrap;
+}
+
+.my-wc-modal button.my-wc-edit-done-btn {
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 9px !important;
+  border-radius: 7px !important;
+  font-size: 0.72rem !important;
+  font-weight: var(--font-semibold, 600) !important;
+  background: var(--wc-accent-4) !important;
+  color: var(--wc-accent-1) !important;
+  box-shadow: inset 0 0 0 0.5px var(--wc-accent-3) !important;
+}
+
 .my-wc-series-tools {
   display: inline-flex;
   align-items: center;
@@ -1276,6 +1408,41 @@
   flex-direction: column;
   gap: 13px;
   overflow-y: auto;
+}
+
+.my-wc-logger-context {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 0.5px solid var(--wc-border);
+}
+
+.my-wc-logger-context-title {
+  font-size: 0.82rem;
+  font-weight: var(--font-semibold, 600);
+  color: var(--color-base-100, var(--text-normal));
+}
+
+.my-wc-logger-context-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-size: 0.7rem;
+  font-weight: var(--font-semibold, 600);
+  font-variant-numeric: tabular-nums;
+  color: var(--wc-accent-1);
+  background: var(--wc-accent-4);
+  box-shadow: inset 0 0 0 0.5px var(--wc-accent-3);
+  white-space: nowrap;
+}
+
+.my-wc-logger-context-pill.is-neutral {
+  color: var(--icon-color, var(--text-muted));
+  background: var(--wc-well-bg);
+  box-shadow: inset 0 0 0 0.5px var(--wc-border-strong);
 }
 
 .my-wc-ex-row {
@@ -1716,6 +1883,403 @@
   margin-bottom: 0;
 }
 
+/* ---------- Вкладка «Свободная» (Умный конструктор) ---------- */
+.my-wc-free-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+  gap: var(--my-wc-gap);
+  align-items: start;
+}
+
+.my-wc-free-col-pick,
+.my-wc-free-col-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--my-wc-gap);
+  min-width: 0;
+}
+
+.my-wc-free-picker-card,
+.my-wc-free-proposal-card,
+.my-wc-free-plan-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.my-wc-free-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.my-wc-modal button.my-wc-free-chip {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 11px !important;
+  border-radius: 9px !important;
+  font-size: 0.77rem !important;
+  font-weight: var(--font-semi-medium, 500) !important;
+  background: var(--wc-well-bg) !important;
+  color: var(--text-normal) !important;
+  box-shadow: var(--shadow-input, 0 0 0 0.5px var(--wc-border-strong)) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px;
+  white-space: nowrap !important;
+}
+
+.my-wc-modal button.my-wc-free-chip:hover {
+  background: var(--interactive-hover) !important;
+  color: var(--color-base-100, var(--text-normal)) !important;
+}
+
+.my-wc-modal button.my-wc-free-chip.is-in-plan:not(.is-active) {
+  box-shadow: inset 0 0 0 0.5px var(--wc-accent-3) !important;
+}
+
+.my-wc-modal button.my-wc-free-chip.is-active {
+  background: var(--wc-accent-4) !important;
+  color: var(--wc-accent-1) !important;
+  font-weight: var(--font-semibold, 600) !important;
+  box-shadow: inset 0 0 0 1px var(--wc-accent-3) !important;
+}
+
+.my-wc-free-chip-count {
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 0.67rem;
+  font-weight: var(--font-semibold, 600);
+  font-variant-numeric: tabular-nums;
+  color: var(--wc-accent-1);
+  background: var(--wc-accent-4);
+}
+
+.my-wc-proposal-empty {
+  padding: 18px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.my-wc-proposal-empty-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--wc-accent-1);
+  background: var(--wc-accent-4);
+  margin-bottom: 2px;
+}
+
+.my-wc-proposal-empty-title {
+  font-size: 0.9rem;
+  font-weight: var(--font-semibold, 600);
+  color: var(--color-base-100, var(--text-normal));
+}
+
+.my-wc-proposal-empty-desc {
+  font-size: 0.77rem;
+  line-height: 1.45;
+  color: var(--icon-color, var(--text-muted));
+  max-width: 420px;
+}
+
+.my-wc-proposal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.my-wc-proposal-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.my-wc-proposal-title-wrap .my-wc-muscle-badge-row {
+  justify-content: flex-start;
+}
+
+.my-wc-proposal-eyebrow {
+  font-size: 0.69rem;
+  font-weight: var(--font-semibold, 600);
+  color: var(--wc-accent-1);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.my-wc-proposal-name-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.my-wc-proposal-name {
+  font-size: 1.02rem;
+  font-weight: var(--font-semibold, 600);
+  color: var(--color-base-100, var(--text-normal));
+  line-height: 1.25;
+}
+
+.my-wc-strategy-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 0.69rem;
+  font-weight: var(--font-semibold, 600);
+  white-space: nowrap;
+}
+
+.my-wc-strategy-badge.is-accent {
+  color: var(--wc-accent-1);
+  background: var(--wc-accent-4);
+  box-shadow: inset 0 0 0 0.5px var(--wc-accent-3);
+}
+
+.my-wc-strategy-badge.is-ready {
+  color: color-mix(in oklab, var(--color-green, #4aab80) 82%, var(--text-normal));
+  background: color-mix(in oklab, var(--color-green, #4aab80) 13%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--color-green, #4aab80) 36%, transparent);
+}
+
+.my-wc-strategy-badge.is-gentle {
+  color: color-mix(in oklab, var(--color-orange, #e5a158) 88%, var(--text-normal));
+  background: color-mix(in oklab, var(--color-orange, #e5a158) 14%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--color-orange, #e5a158) 40%, transparent);
+}
+
+.my-wc-strategy-badge.is-neutral {
+  color: var(--icon-color, var(--text-muted));
+  background: var(--wc-well-bg);
+  box-shadow: inset 0 0 0 0.5px var(--wc-border-strong);
+}
+
+.my-wc-tier-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.my-wc-tier-label {
+  font-size: 0.72rem;
+  font-weight: var(--font-semi-medium, 500);
+  color: var(--icon-color, var(--text-muted));
+}
+
+.my-wc-tier-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.my-wc-modal button.my-wc-tier-chip {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+  font-size: 0.73rem !important;
+  font-weight: var(--font-semi-medium, 500) !important;
+  font-variant-numeric: tabular-nums;
+  background: var(--wc-well-bg) !important;
+  color: var(--icon-color, var(--text-muted)) !important;
+  box-shadow: inset 0 0 0 0.5px var(--wc-border-strong) !important;
+}
+
+.my-wc-modal button.my-wc-tier-chip.is-recommended:not(.is-active) {
+  color: var(--wc-accent-1) !important;
+  box-shadow: inset 0 0 0 0.5px var(--wc-accent-3) !important;
+}
+
+.my-wc-modal button.my-wc-tier-chip.is-active {
+  background: var(--wc-accent-4) !important;
+  color: var(--wc-accent-1) !important;
+  font-weight: var(--font-semibold, 600) !important;
+  box-shadow: inset 0 0 0 1px var(--wc-accent-3) !important;
+}
+
+.my-wc-proposal-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.my-wc-proposal-metrics.is-no-weight {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.my-wc-proposal-metric {
+  padding: 10px 9px;
+  border-radius: var(--radius-sm, 10px);
+  -electron-corner-smoothing: var(--corner-smoothing, 60%);
+  background: var(--wc-well-bg);
+  box-shadow: var(--shadow-input, 0 0 0 0.5px var(--wc-border));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.my-wc-proposal-metric-lbl {
+  font-size: 0.67rem;
+  font-weight: var(--font-semi-medium, 500);
+  color: var(--text-faint);
+}
+
+.my-wc-proposal-metric-val {
+  font-size: 0.96rem;
+  font-weight: var(--font-bold, 700);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-base-100, var(--text-normal));
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.my-wc-proposal-metric-sub {
+  font-size: 0.65rem;
+  font-weight: var(--font-semi-medium, 500);
+  color: var(--text-faint);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.my-wc-proposal-explain {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm, 10px);
+  -electron-corner-smoothing: var(--corner-smoothing, 60%);
+  background: var(--wc-well-bg);
+  box-shadow: var(--shadow-input, 0 0 0 0.5px var(--wc-border));
+}
+
+.my-wc-explain-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--icon-color, var(--text-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.my-wc-explain-line.is-primary {
+  color: var(--color-base-100, var(--text-normal));
+  font-weight: var(--font-semi-medium, 500);
+}
+
+.my-wc-explain-ico {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 2px;
+  color: var(--wc-accent-1);
+  opacity: 0.85;
+  flex-shrink: 0;
+}
+
+.my-wc-explain-ico svg.svg-icon,
+.my-wc-explain-ico svg.lucide {
+  width: 13px !important;
+  height: 13px !important;
+  min-width: 13px !important;
+  min-height: 13px !important;
+}
+
+.my-wc-proposal-warnings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 2px;
+}
+
+.my-wc-warning-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.69rem;
+  font-weight: var(--font-semi-medium, 500);
+  color: color-mix(in oklab, var(--color-orange, #e5a158) 88%, var(--text-normal));
+  background: color-mix(in oklab, var(--color-orange, #e5a158) 12%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--color-orange, #e5a158) 36%, transparent);
+}
+
+.my-wc-proposal-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm, 10px);
+  -electron-corner-smoothing: var(--corner-smoothing, 60%);
+  background: var(--wc-well-bg);
+  box-shadow: inset 0 0 0 0.5px var(--wc-accent-3);
+}
+
+.my-wc-proposal-editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.my-wc-proposal-editor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.my-wc-proposal-actions {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+
+.my-wc-proposal-actions button.my-wc-btn {
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 15px !important;
+  border-radius: var(--radius-m, 11px) !important;
+}
+
+.my-wc-free-plan-card .my-wc-muscle-badge-row {
+  justify-content: flex-start;
+}
+
+.my-wc-plan-caution {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.73rem;
+  font-weight: var(--font-semi-medium, 500);
+  color: color-mix(in oklab, var(--color-orange, #e5a158) 88%, var(--text-normal));
+  background: color-mix(in oklab, var(--color-orange, #e5a158) 12%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--color-orange, #e5a158) 36%, transparent);
+}
+
+.my-wc-free-plan-footer {
+  padding-top: 2px;
+}
+
+.my-wc-modal button.my-wc-free-empty-start-btn {
+  width: 100%;
+  height: 40px !important;
+  min-height: 40px !important;
+  border-radius: var(--radius-m, 11px) !important;
+}
+
 /* ---------- Вкладка «Старт · Из Здоровья» (Советник тренировок) ---------- */
 .my-wc-advisor-grid {
   display: grid;
@@ -2082,10 +2646,24 @@ body.is-tablet .my-wc-modal button.my-wc-preset-btn,
 .is-touch-preview .my-wc-modal button.my-wc-preset-btn,
 body.is-mobile .my-wc-modal button.my-wc-quick-ex-btn,
 body.is-tablet .my-wc-modal button.my-wc-quick-ex-btn,
-.is-touch-preview .my-wc-modal button.my-wc-quick-ex-btn {
+.is-touch-preview .my-wc-modal button.my-wc-quick-ex-btn,
+body.is-mobile .my-wc-modal button.my-wc-free-chip,
+body.is-tablet .my-wc-modal button.my-wc-free-chip,
+.is-touch-preview .my-wc-modal button.my-wc-free-chip,
+body.is-mobile .my-wc-modal button.my-wc-tier-chip,
+body.is-tablet .my-wc-modal button.my-wc-tier-chip,
+.is-touch-preview .my-wc-modal button.my-wc-tier-chip {
   height: 36px !important;
   min-height: 36px !important;
   padding: 0 13px !important;
+}
+
+body.is-mobile .my-wc-modal button.my-wc-edit-done-btn,
+body.is-tablet .my-wc-modal button.my-wc-edit-done-btn,
+.is-touch-preview .my-wc-modal button.my-wc-edit-done-btn {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
 }
 
 body.is-mobile .my-wc-more-ex-select,
@@ -2164,6 +2742,7 @@ body.is-tablet .my-wc-modal button.my-wc-set-del,
   }
 
   .my-wc-workspace,
+  .my-wc-free-grid,
   .my-wc-advisor-grid {
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
@@ -2202,8 +2781,16 @@ body.is-tablet .my-wc-modal button.my-wc-set-del,
   }
 
   .my-wc-plan-fields-grid,
-  .my-wc-plan-fields-grid.is-no-weight {
+  .my-wc-plan-fields-grid.is-no-weight,
+  .my-wc-proposal-metrics,
+  .my-wc-proposal-metrics.is-no-weight,
+  .my-wc-proposal-editor-grid,
+  .my-wc-start-secondary-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .my-wc-proposal-actions {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .my-wc-series-editor-top {
@@ -2266,6 +2853,9 @@ body.is-phone .my-wc-modal {
 }
 
 body.is-phone .my-wc-workspace,
+body.is-phone .my-wc-free-grid,
+body.is-phone .my-wc-free-col-pick,
+body.is-phone .my-wc-free-col-plan,
 body.is-phone .my-wc-advisor-grid,
 body.is-phone .my-wc-col-main,
 body.is-phone .my-wc-col-side,
