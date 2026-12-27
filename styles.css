@@ -1819,9 +1819,122 @@
   color: var(--text-normal);
 }
 
+.my-wc-cat-audit-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm, 10px);
+  -electron-corner-smoothing: var(--corner-smoothing, 60%);
+  background: var(--wc-well-bg);
+  box-shadow: var(--shadow-input, 0 0 0 0.5px var(--wc-border));
+}
+
+.my-wc-cat-audit-meta {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.my-wc-cat-audit-status {
+  font-size: 0.77rem;
+  font-weight: var(--font-semi-medium, 500);
+  color: var(--icon-color, var(--text-muted));
+}
+
+.my-wc-cat-audit-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm, 10px);
+  -electron-corner-smoothing: var(--corner-smoothing, 60%);
+  background: var(--wc-accent-4);
+  box-shadow: inset 0 0 0 0.5px var(--wc-accent-3);
+}
+
+.my-wc-cat-audit-banner.is-updated {
+  background: color-mix(in oklab, var(--color-green, #4aab80) 11%, var(--wc-well-bg));
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--color-green, #4aab80) 36%, transparent);
+}
+
+.my-wc-cat-audit-banner-text {
+  flex: 1 1 220px;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--color-base-100, var(--text-normal));
+}
+
+.my-wc-cat-audit-fallback {
+  color: var(--icon-color, var(--text-muted));
+}
+
+.my-wc-cat-audit-banner-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.my-wc-auto-muscle-strip {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 0.5px solid var(--trans-faint-20, var(--background-modifier-border));
+}
+
+.my-wc-auto-muscle-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 0.74rem;
+  color: var(--icon-color, var(--text-muted));
+}
+
+.my-wc-auto-muscle-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.my-wc-set-muscle-summary-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
 .my-wc-set-muscle-summary {
   font-size: 0.72rem;
   color: var(--icon-color, var(--text-muted));
+}
+
+.my-wc-muscle-source-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 0.63rem;
+  font-weight: var(--font-semibold, 600);
+  color: var(--text-faint);
+  background: var(--wc-island-bg);
+  box-shadow: inset 0 0 0 0.5px var(--wc-border);
+  letter-spacing: 0.01em;
+}
+
+.my-wc-muscle-source-tag.is-ai {
+  color: var(--wc-accent-1);
+  background: var(--wc-accent-4);
+  box-shadow: inset 0 0 0 0.5px var(--wc-accent-3);
 }
 
 .my-wc-muscle-picker {
@@ -1831,6 +1944,14 @@
   gap: 6px;
   padding-top: 6px;
   border-top: 0.5px solid var(--trans-faint-20, var(--background-modifier-border));
+}
+
+.my-wc-muscle-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .my-wc-muscle-hint {
