@@ -33,17 +33,29 @@
   );
 }
 
+.modal-container:has(> .modal.my-wc-modal-container) {
+  --my-wc-top-safe: max(50px, calc(var(--header-height, 40px) + 12px));
+  box-sizing: border-box !important;
+  padding: var(--my-wc-top-safe) 20px 18px 20px !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
 .modal.my-wc-modal-container {
   --my-wc-pad: var(--vl-layout-padding, 8px);
-  --my-wc-gap: 14px;
-  --my-wc-hit: 38px;
+  --my-wc-gap: 22px;
+  --my-wc-hit: 44px;
+  --my-wc-top-safe: max(50px, calc(var(--header-height, 40px) + 12px));
 
   position: relative;
-  width: min(1080px, calc(100vw - 32px)) !important;
-  max-width: min(1080px, calc(100vw - 32px)) !important;
-  height: auto !important;
-  max-height: min(860px, calc(100vh - 36px)) !important;
-  padding: 18px 22px 20px !important;
+  width: min(1840px, calc(100vw - 40px)) !important;
+  max-width: min(1840px, calc(100vw - 40px)) !important;
+  height: calc(100vh - var(--my-wc-top-safe) - 18px) !important;
+  height: calc(100dvh - var(--my-wc-top-safe) - 18px) !important;
+  max-height: calc(100vh - var(--my-wc-top-safe) - 18px) !important;
+  max-height: calc(100dvh - var(--my-wc-top-safe) - 18px) !important;
+  margin: 0 !important;
+  padding: 26px 32px 28px !important;
   border-radius: var(--radius-xl, 20px) !important;
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   background: var(--modal-background, var(--background-primary));
@@ -61,8 +73,8 @@
 }
 
 .modal.my-wc-modal-container > .modal-close-button {
-  top: 16px;
-  right: 18px;
+  top: 22px;
+  right: 24px;
   z-index: 10;
   border-radius: var(--radius-xxl, 22px);
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
@@ -70,8 +82,8 @@
 
 .modal.my-wc-modal-container > .modal-content.my-wc-modal,
 .my-wc-modal {
-  --my-wc-gap: 14px;
-  --my-wc-hit: 38px;
+  --my-wc-gap: 22px;
+  --my-wc-hit: 44px;
   margin: 0 !important;
   padding: 0 !important;
   width: 100% !important;
@@ -80,7 +92,7 @@
   flex-direction: column;
   flex: 1 1 auto;
   min-height: 0;
-  gap: 13px;
+  gap: 18px;
   outline: none !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
@@ -104,8 +116,6 @@
   scrollbar-width: none;
 }
 
-.my-wc-modal svg.svg-icon,
-.my-wc-modal svg.lucide,
 .my-wc-settings svg.svg-icon,
 .my-wc-settings svg.lucide {
   width: 15px !important;
@@ -120,14 +130,28 @@
   transition: transform var(--anim-super-smooth, 75ms ease-out);
 }
 
+.my-wc-modal svg.svg-icon,
+.my-wc-modal svg.lucide {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  min-height: 16px !important;
+  flex-shrink: 0 !important;
+  stroke: currentColor !important;
+  stroke-width: 1.85px !important;
+  fill: none !important;
+  display: block !important;
+  transition: transform var(--anim-super-smooth, 75ms ease-out);
+}
+
 /* ---------- Навигация режимов (4 вкладки) ---------- */
 .my-wc-mode-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  padding: 0 38px 2px 0;
+  gap: 10px 16px;
+  padding: 0 44px 4px 0;
   flex-shrink: 0;
 }
 
@@ -135,30 +159,30 @@
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 2px;
-  padding: 2.5px;
-  border-radius: 10px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   background: var(--wc-island-bg);
   box-shadow: inset 0 0 0 0.5px var(--wc-border-strong);
 }
 
 .my-wc-modal button.my-wc-mode-btn {
-  height: 30px !important;
-  min-height: 30px !important;
-  padding: 0 11px !important;
-  border-radius: 7.5px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 16px !important;
+  border-radius: 9px !important;
   background: transparent !important;
   box-shadow: none !important;
   color: var(--icon-color, var(--text-muted)) !important;
-  font-size: 0.76rem !important;
+  font-size: 0.85rem !important;
   font-weight: var(--font-semi-medium, 500) !important;
   line-height: 1.2 !important;
   white-space: nowrap !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 6px;
+  gap: 7px;
 }
 
 .my-wc-mode-ico {
@@ -170,15 +194,15 @@
 
 .my-wc-mode-ico svg.svg-icon,
 .my-wc-mode-ico svg.lucide {
-  width: 13px !important;
-  height: 13px !important;
-  min-width: 13px !important;
-  min-height: 13px !important;
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  min-height: 15px !important;
 }
 
 .my-wc-tab-live-dot {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 99px;
   background: var(--color-green, #4aab80);
   flex-shrink: 0;
@@ -198,8 +222,8 @@
 /* ---------- Рабочая сетка ---------- */
 .my-wc-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
-  gap: var(--my-wc-gap);
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 22px 28px;
   flex: 0 1 auto;
   min-height: 0;
   align-items: start;
@@ -248,8 +272,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 0 2px 12px 2px;
+  gap: 16px;
+  padding: 2px 4px 16px 4px;
   border-bottom: 0.5px solid var(--wc-border);
   flex-shrink: 0;
 }
@@ -257,14 +281,14 @@
 .my-wc-header-left {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 6px;
   min-width: 0;
 }
 
 .my-wc-title-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -277,31 +301,39 @@
   flex-shrink: 0;
 }
 
+.my-wc-title-ico svg.svg-icon,
+.my-wc-title-ico svg.lucide {
+  width: 19px !important;
+  height: 19px !important;
+  min-width: 19px !important;
+  min-height: 19px !important;
+}
+
 .my-wc-title {
-  font-size: 1.12rem;
+  font-size: 1.38rem;
   font-weight: var(--font-semibold, 600);
   font-variation-settings: "opsz" 26;
   letter-spacing: -0.015em;
   color: var(--color-base-100, var(--text-normal));
-  line-height: 1.24;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .my-wc-subtitle {
-  font-size: 0.76rem;
+  font-size: 0.85rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
   font-variant-numeric: tabular-nums;
 }
 
 .my-wc-readiness-line {
-  font-size: 0.73rem;
+  font-size: 0.82rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--text-faint, var(--text-muted));
   font-variant-numeric: tabular-nums;
-  line-height: 1.3;
+  line-height: 1.4;
 }
 
 .my-wc-readiness-line.is-ready {
@@ -316,16 +348,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
-  margin-top: 2px;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .my-wc-context-pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 4px 11px;
   border-radius: 99px;
-  font-size: 0.7rem;
+  font-size: 0.77rem;
   font-weight: var(--font-semi-medium, 500);
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
@@ -355,7 +387,7 @@
 .my-wc-header-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
@@ -373,7 +405,7 @@
 .my-wc-free-plan-card {
   background: var(--wc-island-bg);
   border: none;
-  border-radius: calc(var(--radius-ml, 14px) + 2px);
+  border-radius: calc(var(--radius-ml, 14px) + 4px);
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   box-shadow:
     var(--glass-base-m, none),
@@ -392,7 +424,7 @@
 .my-wc-finish-kpi {
   background: var(--wc-well-bg);
   border: none;
-  border-radius: var(--radius-sm, 10px);
+  border-radius: var(--radius-m, 12px);
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   box-shadow: var(--shadow-input, 0 0 0 0.5px var(--wc-border));
 }
@@ -424,7 +456,6 @@
 }
 
 /* Иконочные кнопки */
-.my-wc-modal button.my-wc-icon-btn,
 .my-wc-settings button.my-wc-icon-btn {
   width: 32px !important;
   min-width: 32px !important;
@@ -439,7 +470,20 @@
   justify-content: center !important;
 }
 
-.my-wc-modal button.my-wc-icon-btn.my-wc-icon-btn-sm,
+.my-wc-modal button.my-wc-icon-btn {
+  width: 38px !important;
+  min-width: 38px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: var(--control-icon-color, var(--icon-color, var(--text-muted))) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
 .my-wc-settings button.my-wc-icon-btn.my-wc-icon-btn-sm {
   width: 28px !important;
   min-width: 28px !important;
@@ -448,14 +492,28 @@
   border-radius: 7px !important;
 }
 
-.my-wc-modal button.my-wc-icon-btn.my-wc-icon-btn-sm svg.svg-icon,
-.my-wc-modal button.my-wc-icon-btn.my-wc-icon-btn-sm svg.lucide,
+.my-wc-modal button.my-wc-icon-btn.my-wc-icon-btn-sm {
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  border-radius: 8px !important;
+}
+
 .my-wc-settings button.my-wc-icon-btn.my-wc-icon-btn-sm svg.svg-icon,
 .my-wc-settings button.my-wc-icon-btn.my-wc-icon-btn-sm svg.lucide {
   width: 14px !important;
   height: 14px !important;
   min-width: 14px !important;
   min-height: 14px !important;
+}
+
+.my-wc-modal button.my-wc-icon-btn.my-wc-icon-btn-sm svg.svg-icon,
+.my-wc-modal button.my-wc-icon-btn.my-wc-icon-btn-sm svg.lucide {
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  min-height: 15px !important;
 }
 
 .my-wc-modal button.my-wc-icon-btn:hover,
@@ -482,13 +540,12 @@
 }
 
 /* Обычные кнопки */
-.my-wc-modal button.my-wc-btn,
 .my-wc-settings button.my-wc-btn {
-  height: 32px !important;
-  min-height: 32px !important;
+  height: 34px !important;
+  min-height: 34px !important;
   padding: 0 12px !important;
   border-radius: var(--radius-s, 8px) !important;
-  font-size: 0.79rem !important;
+  font-size: 0.8rem !important;
   font-weight: var(--font-semi-medium, 500) !important;
   background: var(--interactive-normal) !important;
   color: var(--text-normal) !important;
@@ -499,7 +556,22 @@
   white-space: nowrap;
 }
 
-.my-wc-modal button.my-wc-btn.my-wc-btn-compact,
+.my-wc-modal button.my-wc-btn {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border-radius: 10px !important;
+  font-size: 0.85rem !important;
+  font-weight: var(--font-semi-medium, 500) !important;
+  background: var(--interactive-normal) !important;
+  color: var(--text-normal) !important;
+  box-shadow: var(--shadow-input, 0 0 0 0.5px var(--trans-faint-25, var(--background-modifier-border))) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+}
+
 .my-wc-settings button.my-wc-btn.my-wc-btn-compact {
   height: 28px !important;
   min-height: 28px !important;
@@ -507,8 +579,15 @@
   font-size: 0.75rem !important;
 }
 
+.my-wc-modal button.my-wc-btn.my-wc-btn-compact {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 13px !important;
+  font-size: 0.8rem !important;
+}
+
 .my-wc-btn-with-ico {
-  gap: 6px;
+  gap: 7px;
 }
 
 .my-wc-btn-ico {
@@ -560,34 +639,34 @@
 
 .my-wc-modal button.my-wc-primary-btn {
   width: 100%;
-  height: 44px !important;
-  min-height: 44px !important;
-  border-radius: var(--radius-m, 11px) !important;
-  font-size: 0.9rem !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  border-radius: 12px !important;
+  font-size: 0.96rem !important;
   font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 9px;
 }
 
 .my-wc-modal button.my-wc-submit-btn {
   justify-content: space-between;
-  padding: 0 16px !important;
+  padding: 0 20px !important;
 }
 
 .my-wc-submit-main {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 }
 
 .my-wc-submit-rest {
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: var(--font-semi-medium, 500);
   opacity: 0.85;
-  padding: 2px 8px;
-  border-radius: 6px;
+  padding: 4px 10px;
+  border-radius: 7px;
   background: rgba(0, 0, 0, 0.14);
   font-variant-numeric: tabular-nums;
 }
@@ -645,10 +724,10 @@
 
 /* ---------- Таймер отдыха ---------- */
 .my-wc-timer-card {
-  padding: 16px 18px 14px;
+  padding: 22px 26px 20px;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 16px;
   flex-shrink: 0;
 }
 
@@ -656,18 +735,18 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
 .my-wc-timer-left {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 14px;
 }
 
 .my-wc-timer-digits {
-  font-size: clamp(2.1rem, 3.2vw, 2.65rem);
+  font-size: clamp(2.45rem, 3.4vw, 3.15rem);
   font-weight: var(--font-bold, 700);
   font-variation-settings: "opsz" 28;
   font-variant-numeric: tabular-nums;
@@ -685,7 +764,7 @@
 }
 
 .my-wc-timer-status {
-  font-size: 0.76rem;
+  font-size: 0.86rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
   font-variant-numeric: tabular-nums;
@@ -694,24 +773,24 @@
 .my-wc-timer-controls {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
 }
 
 .my-wc-timer-controls.is-segmented {
-  padding: 2.5px;
-  gap: 2px;
-  border-radius: 10px;
+  padding: 3.5px;
+  gap: 3px;
+  border-radius: 11px;
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   background: var(--tab-sidebar-container-bg, var(--background-primary));
   box-shadow: inset 0 0 0 0.5px var(--trans-faint-20, var(--background-modifier-border));
 }
 
 .my-wc-modal button.my-wc-preset-btn {
-  height: 28px !important;
-  min-height: 28px !important;
-  padding: 0 11px !important;
-  border-radius: 8px !important;
-  font-size: 0.76rem !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 14px !important;
+  border-radius: 9px !important;
+  font-size: 0.83rem !important;
   font-weight: var(--font-semi-medium, 500) !important;
   font-variant-numeric: tabular-nums;
   background: transparent !important;
@@ -739,7 +818,7 @@
 }
 
 .my-wc-timer-track {
-  height: 3px;
+  height: 4px;
   border-radius: 99px;
   background: var(--wc-border);
   overflow: hidden;
@@ -756,16 +835,16 @@
 /* ---------- Стартовый островок (до начала тренировки) ---------- */
 .my-wc-empty-box {
   flex: 0 0 auto;
-  padding: 20px 20px;
+  padding: 28px 28px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: center;
-  gap: 13px;
+  gap: 18px;
 }
 
 .my-wc-start-eyebrow {
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   font-weight: var(--font-semibold, 600);
   color: var(--icon-color, var(--text-muted));
   text-align: center;
@@ -774,19 +853,19 @@
 .my-wc-start-kpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 12px;
 }
 
 .my-wc-start-kpi {
-  padding: 11px 10px;
+  padding: 16px 14px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 
 .my-wc-start-kpi-val {
-  font-size: 1.2rem;
+  font-size: 1.4rem;
   font-weight: var(--font-bold, 700);
   color: var(--color-base-100, var(--text-normal));
   font-variant-numeric: tabular-nums;
@@ -794,13 +873,13 @@
 }
 
 .my-wc-start-kpi-lbl {
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--text-faint);
 }
 
 .my-wc-start-muscles {
-  font-size: 0.76rem;
+  font-size: 0.83rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
   text-align: center;
@@ -812,15 +891,15 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 8px;
 }
 
 .my-wc-muscle-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 4px 11px;
   border-radius: 99px;
-  font-size: 0.69rem;
+  font-size: 0.76rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
   background: var(--wc-well-bg);
@@ -830,7 +909,7 @@
 .my-wc-start-secondary-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: 12px;
 }
 
 .my-wc-start-secondary-row button.my-wc-btn {
@@ -845,36 +924,36 @@
 .my-wc-builder-card {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 16px 18px;
+  padding: 22px 26px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .my-wc-builder-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   flex-shrink: 0;
 }
 
 .my-wc-builder-head-left {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 9px;
   min-width: 0;
 }
 
 .my-wc-builder-head-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .my-wc-sets-title {
-  font-size: 0.88rem;
+  font-size: 0.98rem;
   font-weight: var(--font-semibold, 600);
   font-variation-settings: "opsz" 24;
   color: var(--color-base-100, var(--text-normal));
@@ -882,7 +961,7 @@
 }
 
 .my-wc-section-meta {
-  font-size: 0.76rem;
+  font-size: 0.84rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
   font-variant-numeric: tabular-nums;
@@ -890,9 +969,9 @@
 }
 
 .my-wc-plan-empty-hint {
-  padding: 14px 8px;
+  padding: 18px 10px;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   color: var(--text-faint);
 }
 
@@ -900,36 +979,36 @@
 .my-wc-quick-add-box {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 10px;
   flex-shrink: 0;
-  padding-bottom: 10px;
+  padding-bottom: 14px;
   border-bottom: 0.5px solid var(--wc-border);
 }
 
 .my-wc-quick-add-btns {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
-  gap: 6px;
-  max-height: 148px;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 9px;
+  max-height: 190px;
   overflow-y: auto;
-  padding: 1px;
+  padding: 2px;
 }
 
 .my-wc-quick-add-extra {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 9px;
   width: 100%;
 }
 
 .my-wc-modal button.my-wc-quick-ex-btn {
   width: 100% !important;
   min-width: 0 !important;
-  height: 32px !important;
-  min-height: 32px !important;
-  padding: 0 10px !important;
-  border-radius: 8px !important;
-  font-size: 0.77rem !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 13px !important;
+  border-radius: 10px !important;
+  font-size: 0.84rem !important;
   font-weight: var(--font-semi-medium, 500) !important;
   line-height: 1.25 !important;
   background: var(--wc-well-bg) !important;
@@ -938,7 +1017,7 @@
   display: inline-flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 5px;
+  gap: 7px;
   white-space: nowrap !important;
   overflow: hidden !important;
 }
@@ -964,7 +1043,7 @@
 .my-wc-modal button.my-wc-quick-ex-btn.is-custom {
   width: auto !important;
   flex: 0 0 auto;
-  padding: 0 12px !important;
+  padding: 0 14px !important;
   justify-content: center !important;
   background: transparent !important;
   color: var(--icon-color, var(--text-muted)) !important;
@@ -982,10 +1061,10 @@
   flex: 1 1 auto;
   min-width: 0;
   max-width: none;
-  height: 32px !important;
-  min-height: 32px !important;
-  padding: 0 26px 0 10px !important;
-  font-size: 0.77rem !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 30px 0 12px !important;
+  font-size: 0.84rem !important;
   font-weight: var(--font-semi-medium, 500) !important;
   color: var(--icon-color, var(--text-muted)) !important;
 }
@@ -994,8 +1073,8 @@
 .my-wc-inline-drawer {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 12px;
+  gap: 12px;
+  padding: 14px 16px;
   flex-shrink: 0;
 }
 
@@ -1004,24 +1083,24 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .my-wc-mini-seg {
   display: inline-flex;
-  padding: 2px;
-  gap: 2px;
-  border-radius: 8px;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 9px;
   background: var(--trans-faint-05, var(--background-secondary));
   box-shadow: inset 0 0 0 0.5px var(--trans-faint-20, var(--background-modifier-border));
 }
 
 .my-wc-modal button.my-wc-mini-seg-btn {
-  height: 26px !important;
-  min-height: 26px !important;
-  padding: 0 9px !important;
-  border-radius: 6px !important;
-  font-size: 0.74rem !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 7px !important;
+  font-size: 0.8rem !important;
   font-weight: var(--font-semi-medium, 500) !important;
   background: transparent !important;
   color: var(--icon-color, var(--text-muted)) !important;
@@ -1034,11 +1113,11 @@
 }
 
 .my-wc-modal button.my-wc-flag-chip {
-  height: 28px !important;
-  min-height: 28px !important;
-  padding: 0 10px !important;
-  border-radius: 7px !important;
-  font-size: 0.74rem !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  font-size: 0.8rem !important;
   font-weight: var(--font-semi-medium, 500) !important;
   background: var(--trans-faint-05, var(--background-secondary)) !important;
   color: var(--icon-color, var(--text-muted)) !important;
@@ -1059,7 +1138,7 @@
 .my-wc-series-list {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 11px;
   flex: 0 1 auto;
   min-height: 0;
   padding: 2px;
@@ -1088,26 +1167,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: 14px;
+  padding: 12px 16px;
 }
 
 .my-wc-modal button.my-wc-series-select-area {
   flex: 1 1 auto;
   min-width: 0;
   height: auto !important;
-  min-height: 44px !important;
+  min-height: 50px !important;
   max-height: none !important;
-  padding: 4px 6px !important;
+  padding: 4px 8px !important;
   margin: -2px -4px;
-  border-radius: 7px !important;
+  border-radius: 8px !important;
   background: transparent !important;
   box-shadow: none !important;
   color: inherit !important;
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 10px !important;
+  gap: 14px !important;
   text-align: left !important;
   white-space: normal !important;
   overflow: visible !important;
@@ -1115,13 +1194,13 @@
 }
 
 .my-wc-series-idx {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.71rem;
+  font-size: 0.78rem;
   font-weight: var(--font-semibold, 600);
   font-variant-numeric: tabular-nums;
   color: var(--text-faint);
@@ -1141,16 +1220,16 @@
 
 .my-wc-series-row.is-done .my-wc-series-idx svg.svg-icon,
 .my-wc-series-row.is-done .my-wc-series-idx svg.lucide {
-  width: 13px !important;
-  height: 13px !important;
-  min-width: 13px !important;
-  min-height: 13px !important;
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  min-height: 15px !important;
 }
 
 .my-wc-series-info {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
   flex: 1 1 auto;
 }
@@ -1158,12 +1237,12 @@
 .my-wc-series-title-line {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
 .my-wc-series-name {
-  font-size: 0.85rem;
+  font-size: 0.94rem;
   font-weight: var(--font-semibold, 600);
   line-height: 1.3;
   color: var(--color-base-100, var(--text-normal));
@@ -1173,7 +1252,7 @@
 }
 
 .my-wc-series-variant {
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: var(--font-semi-medium, 500);
   line-height: 1.3;
   color: var(--icon-color, var(--text-muted));
@@ -1183,7 +1262,7 @@
 }
 
 .my-wc-series-tag {
-  font-size: 0.69rem;
+  font-size: 0.75rem;
   font-weight: var(--font-semibold, 600);
   font-variant-numeric: tabular-nums;
   line-height: 1.25;
@@ -1192,7 +1271,7 @@
 }
 
 .my-wc-series-presc {
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: var(--font-semi-medium, 500);
   line-height: 1.3;
   color: var(--icon-color, var(--text-muted));
@@ -1205,26 +1284,26 @@
 .my-wc-series-right {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
   flex-shrink: 0;
 }
 
 .my-wc-series-prog {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 9px;
 }
 
 .my-wc-series-dots {
   display: inline-flex;
   align-items: center;
-  gap: 2.5px;
+  gap: 3.5px;
 }
 
 .my-wc-series-dot {
-  width: 5px;
-  height: 11px;
-  border-radius: 2px;
+  width: 6px;
+  height: 14px;
+  border-radius: 2.5px;
   background: var(--wc-border-strong);
 }
 
@@ -1237,20 +1316,20 @@
 }
 
 .my-wc-series-count {
-  font-size: 0.73rem;
+  font-size: 0.82rem;
   font-weight: var(--font-semibold, 600);
   font-variant-numeric: tabular-nums;
   color: var(--icon-color, var(--text-muted));
-  min-width: 22px;
+  min-width: 28px;
   text-align: right;
 }
 
 .my-wc-series-sets-pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 4px 10px;
   border-radius: 99px;
-  font-size: 0.71rem;
+  font-size: 0.78rem;
   font-weight: var(--font-semibold, 600);
   font-variant-numeric: tabular-nums;
   color: var(--icon-color, var(--text-muted));
@@ -1260,11 +1339,11 @@
 }
 
 .my-wc-modal button.my-wc-edit-done-btn {
-  height: 26px !important;
-  min-height: 26px !important;
-  padding: 0 9px !important;
-  border-radius: 7px !important;
-  font-size: 0.72rem !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  font-size: 0.78rem !important;
   font-weight: var(--font-semibold, 600) !important;
   background: var(--wc-accent-4) !important;
   color: var(--wc-accent-1) !important;
@@ -1274,53 +1353,54 @@
 .my-wc-series-tools {
   display: inline-flex;
   align-items: center;
-  gap: 1px;
+  gap: 4px;
 }
 
 /* Инлайн-редактор серии */
 .my-wc-series-editor {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 9px 10px 11px;
+  gap: 12px;
+  padding: 14px 16px 16px;
   border-top: 0.5px solid var(--trans-faint-20, var(--background-modifier-border));
 }
 
 .my-wc-series-editor-top {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 9px;
 }
 
 .my-wc-plan-item-select {
   flex: 1.15 1 130px;
   min-width: 100px;
-  height: 30px !important;
-  min-height: 30px !important;
-  padding: 0 8px !important;
-  font-size: 0.8rem !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 30px 0 10px !important;
+  font-size: 0.85rem !important;
   font-weight: var(--font-semibold, 600) !important;
 }
 
 .my-wc-variant-input {
   flex: 1 1 110px;
-  height: 30px !important;
-  min-height: 30px !important;
-  font-size: 0.78rem !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 10px !important;
+  font-size: 0.85rem !important;
   font-weight: var(--font-semi-medium, 500) !important;
 }
 
 .my-wc-order-btns {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   flex-shrink: 0;
 }
 
 .my-wc-plan-fields-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  gap: 10px;
 }
 
 .my-wc-plan-fields-grid.is-no-weight {
@@ -1330,12 +1410,12 @@
 .my-wc-labeled-field {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
   min-width: 0;
 }
 
 .my-wc-field-caption {
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
   white-space: nowrap;
@@ -1346,10 +1426,10 @@
 .my-wc-field-input {
   width: 100% !important;
   min-width: 0 !important;
-  height: 30px !important;
-  min-height: 30px !important;
-  padding: 0 8px !important;
-  font-size: 0.8rem !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  padding: 0 10px !important;
+  font-size: 0.85rem !important;
   font-weight: var(--font-semibold, 600) !important;
   font-variant-numeric: tabular-nums;
 }
@@ -1357,17 +1437,17 @@
 .my-wc-mini-stepper {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 
 .my-wc-modal button.my-wc-mini-step-btn {
-  width: 24px !important;
-  min-width: 24px !important;
-  height: 30px !important;
-  min-height: 30px !important;
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 36px !important;
+  min-height: 36px !important;
   padding: 0 !important;
-  border-radius: 7px !important;
-  font-size: 0.84rem !important;
+  border-radius: 8px !important;
+  font-size: 0.9rem !important;
   font-weight: var(--font-semibold, 600) !important;
   background: var(--trans-faint-05, var(--background-secondary)) !important;
   color: var(--icon-color, var(--text-muted)) !important;
@@ -1403,10 +1483,10 @@
 .my-wc-logger-card {
   flex: 0 1 auto;
   min-height: 0;
-  padding: 16px 18px;
+  padding: 22px 26px 24px;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 18px;
   overflow-y: auto;
 }
 
@@ -1414,13 +1494,13 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-bottom: 8px;
+  gap: 12px;
+  padding-bottom: 12px;
   border-bottom: 0.5px solid var(--wc-border);
 }
 
 .my-wc-logger-context-title {
-  font-size: 0.82rem;
+  font-size: 0.96rem;
   font-weight: var(--font-semibold, 600);
   color: var(--color-base-100, var(--text-normal));
 }
@@ -1428,9 +1508,9 @@
 .my-wc-logger-context-pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: 4px 12px;
   border-radius: 99px;
-  font-size: 0.7rem;
+  font-size: 0.78rem;
   font-weight: var(--font-semibold, 600);
   font-variant-numeric: tabular-nums;
   color: var(--wc-accent-1);
@@ -1448,32 +1528,32 @@
 .my-wc-ex-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
 }
 
 .my-wc-ex-select {
   flex: 1 1 auto;
   min-width: 0;
-  height: 38px !important;
-  min-height: 38px !important;
-  font-size: 0.87rem !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  font-size: 0.94rem !important;
   font-weight: var(--font-semibold, 600) !important;
-  padding: 0 11px !important;
+  padding: 0 34px 0 14px !important;
 }
 
 .my-wc-logger-variant-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 9px;
 }
 
 .my-wc-prev-ref {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 8px 11px;
-  font-size: 0.76rem;
+  gap: 12px;
+  padding: 11px 15px;
+  font-size: 0.84rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
   font-variant-numeric: tabular-nums;
@@ -1483,7 +1563,7 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -1495,10 +1575,10 @@
 
 .my-wc-prev-ico svg.svg-icon,
 .my-wc-prev-ico svg.lucide {
-  width: 13px !important;
-  height: 13px !important;
-  min-width: 13px !important;
-  min-height: 13px !important;
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
 }
 
 .my-wc-prev-meta {
@@ -1513,7 +1593,7 @@
 .my-wc-prev-pr {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   font-weight: var(--font-semibold, 600);
   color: var(--color-orange, #e5a158);
   flex-shrink: 0;
@@ -1522,7 +1602,7 @@
 .my-wc-steppers-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 16px;
 }
 
 .my-wc-steppers-grid.is-single {
@@ -1532,28 +1612,34 @@
 .my-wc-stepper-box {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 11px 12px;
+  gap: 12px;
+  padding: 16px 18px;
 }
 
 .my-wc-stepper-label-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
 }
 
 .my-wc-stepper-label {
-  font-size: 0.74rem;
+  font-size: 0.83rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .my-wc-stepper-meta {
-  font-size: 0.72rem;
+  font-size: 0.79rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .my-wc-modal button.my-wc-link-btn {
@@ -1561,9 +1647,10 @@
   min-height: 0 !important;
   padding: 0 !important;
   background: transparent !important;
-  font-size: 0.72rem !important;
+  font-size: 0.79rem !important;
   font-weight: var(--font-semi-medium, 500) !important;
   color: var(--wc-accent-1) !important;
+  white-space: nowrap;
 }
 
 .my-wc-modal button.my-wc-link-btn:hover {
@@ -1573,16 +1660,16 @@
 .my-wc-stepper-controls {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
 }
 
 .my-wc-modal button.my-wc-step-btn {
-  min-width: 40px !important;
+  min-width: 48px !important;
   height: var(--my-wc-hit) !important;
   min-height: var(--my-wc-hit) !important;
-  padding: 0 9px !important;
-  border-radius: var(--radius-s, 8px) !important;
-  font-size: 0.84rem !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  font-size: 0.92rem !important;
   font-weight: var(--font-semibold, 600) !important;
   font-variant-numeric: tabular-nums;
   background: var(--interactive-normal) !important;
@@ -1603,43 +1690,43 @@
   min-width: 0;
   height: var(--my-wc-hit) !important;
   text-align: center;
-  font-size: 1.12rem !important;
+  font-size: 1.28rem !important;
   font-weight: var(--font-bold, 700) !important;
   font-variant-numeric: tabular-nums;
 }
 
 .my-wc-logger-card button.my-wc-primary-btn {
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 /* ---------- Выполненные подходы ---------- */
 .my-wc-sets-section {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 16px 18px;
+  padding: 22px 26px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .my-wc-sets-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
 .my-wc-sets-empty {
-  padding: 10px 4px;
-  font-size: 0.77rem;
+  padding: 14px 4px;
+  font-size: 0.84rem;
   color: var(--text-faint);
 }
 
 .my-wc-groups-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
@@ -1648,10 +1735,10 @@
 }
 
 .my-wc-group-row {
-  padding: 10px 12px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
@@ -1659,28 +1746,28 @@
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .my-wc-group-name {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  font-size: 0.84rem;
+  gap: 7px;
+  font-size: 0.93rem;
   font-weight: var(--font-semibold, 600);
   color: var(--color-base-100, var(--text-normal));
   min-width: 0;
 }
 
 .my-wc-group-weight {
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
   font-variant-numeric: tabular-nums;
 }
 
 .my-wc-group-total {
-  font-size: 0.75rem;
+  font-size: 0.83rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
   font-variant-numeric: tabular-nums;
@@ -1690,26 +1777,26 @@
 .my-wc-sets-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 8px;
 }
 
 .my-wc-set-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: 28px;
-  padding: 0 4px 0 9px;
-  border-radius: 8px;
+  gap: 7px;
+  height: 34px;
+  padding: 0 6px 0 12px;
+  border-radius: 9px;
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   background: var(--trans-faint-05, var(--background-secondary));
   box-shadow: inset 0 0 0 0.5px var(--trans-faint-25, var(--background-modifier-border));
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   font-variant-numeric: tabular-nums;
   color: var(--text-normal);
 }
 
 .my-wc-set-idx {
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--text-faint);
 }
@@ -1727,10 +1814,10 @@
 
 .my-wc-set-pr-ico svg.svg-icon,
 .my-wc-set-pr-ico svg.lucide {
-  width: 12px !important;
-  height: 12px !important;
-  min-width: 12px !important;
-  min-height: 12px !important;
+  width: 13px !important;
+  height: 13px !important;
+  min-width: 13px !important;
+  min-height: 13px !important;
 }
 
 .my-wc-set-pill.is-record {
@@ -1743,10 +1830,10 @@
 }
 
 .my-wc-modal button.my-wc-set-del {
-  width: 20px !important;
-  min-width: 20px !important;
-  height: 20px !important;
-  min-height: 20px !important;
+  width: 24px !important;
+  min-width: 24px !important;
+  height: 24px !important;
+  min-height: 24px !important;
   padding: 0 !important;
   border-radius: 6px !important;
   background: transparent !important;
@@ -1758,10 +1845,10 @@
 
 .my-wc-modal button.my-wc-set-del svg.svg-icon,
 .my-wc-modal button.my-wc-set-del svg.lucide {
-  width: 12px !important;
-  height: 12px !important;
-  min-width: 12px !important;
-  min-height: 12px !important;
+  width: 13px !important;
+  height: 13px !important;
+  min-width: 13px !important;
+  min-height: 13px !important;
 }
 
 .my-wc-modal button.my-wc-set-del:hover {
@@ -1771,50 +1858,50 @@
 
 /* ---------- Настройки каталога ---------- */
 .my-wc-set-card {
-  padding: 14px 16px;
-  margin-bottom: 16px;
+  padding: 18px 20px;
+  margin-bottom: 18px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
 }
 
 .my-wc-set-subtitle {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: var(--icon-color, var(--text-muted));
 }
 
 .my-wc-set-ex-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
 }
 
 .my-wc-set-ex-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
+  gap: 12px;
+  padding: 12px 16px;
 }
 
 .my-wc-set-target {
-  flex: 1 1 140px;
-  min-width: 110px;
-  height: 30px !important;
-  padding: 0 10px !important;
-  font-size: 0.8rem !important;
+  flex: 1 1 160px;
+  min-width: 120px;
+  height: 36px !important;
+  padding: 0 12px !important;
+  font-size: 0.85rem !important;
 }
 
 .my-wc-set-cat-col {
-  flex: 1 1 180px;
+  flex: 1 1 200px;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .my-wc-set-cat-name {
-  font-size: 0.83rem;
+  font-size: 0.92rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--text-normal);
 }
@@ -1824,8 +1911,8 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  padding: 9px 12px;
+  gap: 10px 14px;
+  padding: 12px 16px;
   border-radius: var(--radius-sm, 10px);
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   background: var(--wc-well-bg);
@@ -1839,7 +1926,7 @@
 }
 
 .my-wc-cat-audit-status {
-  font-size: 0.77rem;
+  font-size: 0.82rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
 }
@@ -1849,8 +1936,8 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  padding: 9px 12px;
+  gap: 10px 14px;
+  padding: 12px 16px;
   border-radius: var(--radius-sm, 10px);
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   background: var(--wc-accent-4);
@@ -1863,9 +1950,9 @@
 }
 
 .my-wc-cat-audit-banner-text {
-  flex: 1 1 220px;
-  font-size: 0.76rem;
-  line-height: 1.4;
+  flex: 1 1 240px;
+  font-size: 0.81rem;
+  line-height: 1.45;
   color: var(--color-base-100, var(--text-normal));
 }
 
@@ -1876,7 +1963,7 @@
 .my-wc-cat-audit-banner-actions {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -1885,17 +1972,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding-top: 6px;
+  gap: 10px;
+  padding-top: 8px;
   border-top: 0.5px solid var(--trans-faint-20, var(--background-modifier-border));
 }
 
 .my-wc-auto-muscle-left {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   min-width: 0;
-  font-size: 0.74rem;
+  font-size: 0.8rem;
   color: var(--icon-color, var(--text-muted));
 }
 
@@ -1910,20 +1997,20 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 6px;
 }
 
 .my-wc-set-muscle-summary {
-  font-size: 0.72rem;
+  font-size: 0.79rem;
   color: var(--icon-color, var(--text-muted));
 }
 
 .my-wc-muscle-source-tag {
   display: inline-flex;
   align-items: center;
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: 99px;
-  font-size: 0.63rem;
+  font-size: 0.68rem;
   font-weight: var(--font-semibold, 600);
   color: var(--text-faint);
   background: var(--wc-island-bg);
@@ -1941,8 +2028,8 @@
   flex: 1 0 100%;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-top: 6px;
+  gap: 8px;
+  padding-top: 8px;
   border-top: 0.5px solid var(--trans-faint-20, var(--background-modifier-border));
 }
 
@@ -1951,21 +2038,20 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .my-wc-muscle-hint {
-  font-size: 0.71rem;
+  font-size: 0.76rem;
   color: var(--icon-color, var(--text-muted));
 }
 
 .my-wc-muscle-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 7px;
 }
 
-.my-wc-modal button.my-wc-muscle-chip,
 .my-wc-settings button.my-wc-muscle-chip {
   height: 26px !important;
   min-height: 26px !important;
@@ -1978,16 +2064,28 @@
   box-shadow: inset 0 0 0 0.5px var(--trans-faint-25, var(--background-modifier-border)) !important;
 }
 
-.my-wc-modal button.my-wc-muscle-chip.is-primary,
-.my-wc-settings button.my-wc-muscle-chip.is-primary {
+.my-wc-modal button.my-wc-muscle-chip {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+  font-size: 0.8rem !important;
+  font-weight: var(--font-semi-medium, 500) !important;
+  background: var(--trans-faint-05, var(--background-secondary)) !important;
+  color: var(--icon-color, var(--text-muted)) !important;
+  box-shadow: inset 0 0 0 0.5px var(--trans-faint-25, var(--background-modifier-border)) !important;
+}
+
+.my-wc-settings button.my-wc-muscle-chip.is-primary,
+.my-wc-modal button.my-wc-muscle-chip.is-primary {
   background: var(--wc-accent-4) !important;
   color: var(--wc-accent-1) !important;
   font-weight: var(--font-semibold, 600) !important;
   box-shadow: inset 0 0 0 0.5px var(--wc-accent-3) !important;
 }
 
-.my-wc-modal button.my-wc-muscle-chip.is-secondary,
-.my-wc-settings button.my-wc-muscle-chip.is-secondary {
+.my-wc-settings button.my-wc-muscle-chip.is-secondary,
+.my-wc-modal button.my-wc-muscle-chip.is-secondary {
   background: color-mix(in oklab, var(--color-orange, #e5a158) 14%, var(--background-primary)) !important;
   color: var(--color-orange, #e5a158) !important;
   box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--color-orange, #e5a158) 50%, transparent) !important;
@@ -1996,19 +2094,21 @@
 .my-wc-set-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 4px;
+  gap: 10px;
+  padding-top: 6px;
 }
 
 .my-wc-catalog-host .my-wc-set-card {
+  padding: 22px 26px;
+  gap: 16px;
   margin-bottom: 0;
 }
 
 /* ---------- Вкладка «Свободная» (Умный конструктор) ---------- */
 .my-wc-free-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
-  gap: var(--my-wc-gap);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 22px 28px;
   align-items: start;
 }
 
@@ -2023,31 +2123,31 @@
 .my-wc-free-picker-card,
 .my-wc-free-proposal-card,
 .my-wc-free-plan-card {
-  padding: 16px 18px;
+  padding: 22px 26px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .my-wc-free-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 9px;
 }
 
 .my-wc-modal button.my-wc-free-chip {
-  height: 32px !important;
-  min-height: 32px !important;
-  padding: 0 11px !important;
-  border-radius: 9px !important;
-  font-size: 0.77rem !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 10px !important;
+  font-size: 0.84rem !important;
   font-weight: var(--font-semi-medium, 500) !important;
   background: var(--wc-well-bg) !important;
   color: var(--text-normal) !important;
   box-shadow: var(--shadow-input, 0 0 0 0.5px var(--wc-border-strong)) !important;
   display: inline-flex !important;
   align-items: center !important;
-  gap: 6px;
+  gap: 7px;
   white-space: nowrap !important;
 }
 
@@ -2068,9 +2168,9 @@
 }
 
 .my-wc-free-chip-count {
-  padding: 1px 6px;
+  padding: 2px 7px;
   border-radius: 99px;
-  font-size: 0.67rem;
+  font-size: 0.72rem;
   font-weight: var(--font-semibold, 600);
   font-variant-numeric: tabular-nums;
   color: var(--wc-accent-1);
@@ -2078,50 +2178,50 @@
 }
 
 .my-wc-proposal-empty {
-  padding: 18px 12px;
+  padding: 26px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 6px;
+  gap: 9px;
 }
 
 .my-wc-proposal-empty-ico {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--wc-accent-1);
   background: var(--wc-accent-4);
-  margin-bottom: 2px;
+  margin-bottom: 4px;
 }
 
 .my-wc-proposal-empty-title {
-  font-size: 0.9rem;
+  font-size: 0.98rem;
   font-weight: var(--font-semibold, 600);
   color: var(--color-base-100, var(--text-normal));
 }
 
 .my-wc-proposal-empty-desc {
-  font-size: 0.77rem;
-  line-height: 1.45;
+  font-size: 0.84rem;
+  line-height: 1.5;
   color: var(--icon-color, var(--text-muted));
-  max-width: 420px;
+  max-width: 480px;
 }
 
 .my-wc-proposal-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .my-wc-proposal-title-wrap {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
 }
 
@@ -2130,7 +2230,7 @@
 }
 
 .my-wc-proposal-eyebrow {
-  font-size: 0.69rem;
+  font-size: 0.73rem;
   font-weight: var(--font-semibold, 600);
   color: var(--wc-accent-1);
   text-transform: uppercase;
@@ -2141,11 +2241,11 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
+  gap: 9px;
 }
 
 .my-wc-proposal-name {
-  font-size: 1.02rem;
+  font-size: 1.16rem;
   font-weight: var(--font-semibold, 600);
   color: var(--color-base-100, var(--text-normal));
   line-height: 1.25;
@@ -2154,9 +2254,9 @@
 .my-wc-strategy-badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 4px 10px;
   border-radius: 99px;
-  font-size: 0.69rem;
+  font-size: 0.76rem;
   font-weight: var(--font-semibold, 600);
   white-space: nowrap;
 }
@@ -2189,11 +2289,11 @@
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 9px;
 }
 
 .my-wc-tier-label {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
 }
@@ -2201,15 +2301,15 @@
 .my-wc-tier-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 7px;
 }
 
 .my-wc-modal button.my-wc-tier-chip {
-  height: 28px !important;
-  min-height: 28px !important;
-  padding: 0 10px !important;
-  border-radius: 8px !important;
-  font-size: 0.73rem !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 13px !important;
+  border-radius: 9px !important;
+  font-size: 0.8rem !important;
   font-weight: var(--font-semi-medium, 500) !important;
   font-variant-numeric: tabular-nums;
   background: var(--wc-well-bg) !important;
@@ -2232,7 +2332,7 @@
 .my-wc-proposal-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
+  gap: 12px;
 }
 
 .my-wc-proposal-metrics.is-no-weight {
@@ -2240,8 +2340,8 @@
 }
 
 .my-wc-proposal-metric {
-  padding: 10px 9px;
-  border-radius: var(--radius-sm, 10px);
+  padding: 14px 12px;
+  border-radius: var(--radius-m, 12px);
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   background: var(--wc-well-bg);
   box-shadow: var(--shadow-input, 0 0 0 0.5px var(--wc-border));
@@ -2249,18 +2349,18 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
 }
 
 .my-wc-proposal-metric-lbl {
-  font-size: 0.67rem;
+  font-size: 0.74rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--text-faint);
 }
 
 .my-wc-proposal-metric-val {
-  font-size: 0.96rem;
+  font-size: 1.08rem;
   font-weight: var(--font-bold, 700);
   font-variant-numeric: tabular-nums;
   color: var(--color-base-100, var(--text-normal));
@@ -2269,7 +2369,7 @@
 }
 
 .my-wc-proposal-metric-sub {
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
@@ -2279,9 +2379,9 @@
 .my-wc-proposal-explain {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 10px 12px;
-  border-radius: var(--radius-sm, 10px);
+  gap: 9px;
+  padding: 14px 16px;
+  border-radius: var(--radius-m, 12px);
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   background: var(--wc-well-bg);
   box-shadow: var(--shadow-input, 0 0 0 0.5px var(--wc-border));
@@ -2290,9 +2390,9 @@
 .my-wc-explain-line {
   display: flex;
   align-items: flex-start;
-  gap: 7px;
-  font-size: 0.75rem;
-  line-height: 1.4;
+  gap: 8px;
+  font-size: 0.84rem;
+  line-height: 1.48;
   color: var(--icon-color, var(--text-muted));
   font-variant-numeric: tabular-nums;
 }
@@ -2305,7 +2405,7 @@
 .my-wc-explain-ico {
   display: inline-flex;
   align-items: center;
-  margin-top: 2px;
+  margin-top: 3px;
   color: var(--wc-accent-1);
   opacity: 0.85;
   flex-shrink: 0;
@@ -2313,25 +2413,25 @@
 
 .my-wc-explain-ico svg.svg-icon,
 .my-wc-explain-ico svg.lucide {
-  width: 13px !important;
-  height: 13px !important;
-  min-width: 13px !important;
-  min-height: 13px !important;
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
 }
 
 .my-wc-proposal-warnings {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  padding-top: 2px;
+  gap: 7px;
+  padding-top: 3px;
 }
 
 .my-wc-warning-pill {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 0.69rem;
+  padding: 3px 10px;
+  border-radius: 7px;
+  font-size: 0.75rem;
   font-weight: var(--font-semi-medium, 500);
   color: color-mix(in oklab, var(--color-orange, #e5a158) 88%, var(--text-normal));
   background: color-mix(in oklab, var(--color-orange, #e5a158) 12%, transparent);
@@ -2341,9 +2441,9 @@
 .my-wc-proposal-editor {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 11px 12px;
-  border-radius: var(--radius-sm, 10px);
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: var(--radius-m, 12px);
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   background: var(--wc-well-bg);
   box-shadow: inset 0 0 0 0.5px var(--wc-accent-3);
@@ -2353,27 +2453,27 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .my-wc-proposal-editor-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 12px;
 }
 
 .my-wc-proposal-actions {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 8px;
+  gap: 12px;
   align-items: center;
 }
 
 .my-wc-proposal-actions button.my-wc-btn {
-  height: 44px !important;
-  min-height: 44px !important;
-  padding: 0 15px !important;
-  border-radius: var(--radius-m, 11px) !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  padding: 0 18px !important;
+  border-radius: 12px !important;
 }
 
 .my-wc-free-plan-card .my-wc-muscle-badge-row {
@@ -2381,9 +2481,9 @@
 }
 
 .my-wc-plan-caution {
-  padding: 8px 10px;
-  border-radius: 8px;
-  font-size: 0.73rem;
+  padding: 10px 14px;
+  border-radius: 9px;
+  font-size: 0.79rem;
   font-weight: var(--font-semi-medium, 500);
   color: color-mix(in oklab, var(--color-orange, #e5a158) 88%, var(--text-normal));
   background: color-mix(in oklab, var(--color-orange, #e5a158) 12%, transparent);
@@ -2391,30 +2491,30 @@
 }
 
 .my-wc-free-plan-footer {
-  padding-top: 2px;
+  padding-top: 4px;
 }
 
 .my-wc-modal button.my-wc-free-empty-start-btn {
   width: 100%;
-  height: 40px !important;
-  min-height: 40px !important;
-  border-radius: var(--radius-m, 11px) !important;
+  height: 46px !important;
+  min-height: 46px !important;
+  border-radius: 12px !important;
 }
 
 /* ---------- Вкладка «Старт · Из Здоровья» (Советник тренировок) ---------- */
 .my-wc-advisor-grid {
   display: grid;
-  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
-  gap: var(--my-wc-gap);
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: 22px 28px;
   align-items: start;
 }
 
 .my-wc-advisor-summary-card,
 .my-wc-advisor-plan-card {
-  padding: 16px 18px;
+  padding: 22px 26px;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 18px;
 }
 
 .my-wc-advisor-focus-row {
@@ -2422,25 +2522,25 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .my-wc-advisor-reason {
-  font-size: 0.79rem;
+  font-size: 0.87rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
-  line-height: 1.42;
+  line-height: 1.5;
 }
 
 .my-wc-vol-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 2px;
+  gap: 12px;
+  padding-top: 4px;
 }
 
 .my-wc-vol-heading {
-  font-size: 0.73rem;
+  font-size: 0.82rem;
   font-weight: var(--font-semibold, 600);
   color: var(--icon-color, var(--text-muted));
 }
@@ -2448,37 +2548,37 @@
 .my-wc-vol-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px 12px;
+  gap: 12px 18px;
 }
 
 .my-wc-vol-row {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .my-wc-vol-meta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 6px;
+  gap: 8px;
 }
 
 .my-wc-vol-name {
-  font-size: 0.75rem;
+  font-size: 0.83rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--color-base-100, var(--text-normal));
 }
 
 .my-wc-vol-nums {
-  font-size: 0.71rem;
+  font-size: 0.78rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
 }
 
 .my-wc-vol-track {
-  height: 5px;
+  height: 6px;
   border-radius: 99px;
   background: var(--wc-border);
   overflow: hidden;
@@ -2498,16 +2598,16 @@
 .my-wc-advisor-item-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
   flex: 1 1 auto;
 }
 
 .my-wc-advisor-note {
-  font-size: 0.71rem;
+  font-size: 0.78rem;
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
-  line-height: 1.3;
+  line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2529,17 +2629,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 2px;
+  padding: 12px 4px;
 }
 
 .my-wc-finish-card {
-  width: min(650px, 100%);
-  padding: 20px 22px;
+  width: min(760px, 100%);
+  padding: 28px 32px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 22px;
   background: var(--trans-faint-05, var(--background-secondary));
-  border-radius: calc(var(--radius-ml, 14px) + 2px);
+  border-radius: calc(var(--radius-ml, 14px) + 4px);
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   box-shadow:
     var(--glass-base-m, none),
@@ -2550,43 +2650,43 @@
 .my-wc-finish-head-text {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 5px;
 }
 
 .my-wc-finish-title {
-  font-size: 1.04rem;
+  font-size: 1.24rem;
   font-weight: var(--font-semibold, 600);
   color: var(--color-base-100, var(--text-normal));
 }
 
 .my-wc-finish-subtitle {
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   color: var(--icon-color, var(--text-muted));
   font-variant-numeric: tabular-nums;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 
 .my-wc-finish-kpis {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 14px;
 }
 
 .my-wc-finish-kpi {
-  padding: 10px 12px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .my-wc-finish-kpi-lbl {
-  font-size: 0.71rem;
+  font-size: 0.78rem;
   font-weight: var(--font-semi-medium, 500);
   color: var(--icon-color, var(--text-muted));
 }
 
 .my-wc-finish-kpi-val {
-  font-size: 1.15rem;
+  font-size: 1.32rem;
   font-weight: var(--font-bold, 700);
   color: var(--color-base-100, var(--text-normal));
   font-variant-numeric: tabular-nums;
@@ -2594,28 +2694,28 @@
 }
 
 .my-wc-finish-dur-input {
-  height: 28px !important;
-  min-height: 28px !important;
-  font-size: 1.02rem !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  font-size: 1.12rem !important;
   font-weight: var(--font-bold, 700) !important;
-  padding: 0 6px !important;
+  padding: 0 8px !important;
 }
 
 .my-wc-finish-section {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .my-wc-finish-label-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
 }
 
 .my-wc-finish-selected-label {
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   font-weight: var(--font-semibold, 600);
   color: var(--wc-accent-1);
   font-variant-numeric: tabular-nums;
@@ -2624,14 +2724,14 @@
 .my-wc-diff-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
+  gap: 10px;
 }
 
 .my-wc-modal button.my-wc-diff-btn {
-  padding: 10px 4px !important;
+  padding: 14px 8px !important;
   height: auto !important;
-  min-height: 54px !important;
-  border-radius: var(--radius-sm, 10px) !important;
+  min-height: 68px !important;
+  border-radius: var(--radius-m, 12px) !important;
   background: var(--wc-well-bg) !important;
   color: var(--text-muted) !important;
   box-shadow: var(--shadow-input, 0 0 0 0.5px var(--wc-border-strong)) !important;
@@ -2639,7 +2739,7 @@
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 3px;
+  gap: 5px;
   white-space: normal !important;
   overflow: visible !important;
 }
@@ -2661,14 +2761,14 @@
 }
 
 .my-wc-diff-num {
-  font-size: 1.02rem;
+  font-size: 1.18rem;
   font-weight: var(--font-bold, 700);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
 .my-wc-diff-name {
-  font-size: 0.65rem;
+  font-size: 0.74rem;
   letter-spacing: -0.01em;
   font-weight: var(--font-semi-medium, 500);
   white-space: nowrap;
@@ -2678,27 +2778,27 @@
 }
 
 .my-wc-finish-hint {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: var(--text-faint);
   font-variant-numeric: tabular-nums;
 }
 
 .my-wc-finish-records {
-  padding: 11px 13px;
-  border-radius: var(--radius-sm, 10px);
+  padding: 14px 18px;
+  border-radius: var(--radius-m, 12px);
   -electron-corner-smoothing: var(--corner-smoothing, 60%);
   background: color-mix(in oklab, var(--color-orange, #e5a158) 10%, var(--background-primary));
   box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--color-orange, #e5a158) 40%, transparent);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 7px;
 }
 
 .my-wc-finish-records-head {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.78rem;
+  gap: 7px;
+  font-size: 0.84rem;
   font-weight: var(--font-semibold, 600);
   color: var(--color-orange, #e5a158);
 }
@@ -2709,7 +2809,7 @@
 }
 
 .my-wc-finish-record-item {
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   color: var(--text-normal);
   font-variant-numeric: tabular-nums;
 }
@@ -2717,32 +2817,115 @@
 .my-wc-finish-actions {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 10px;
+  gap: 14px;
   align-items: center;
-  padding-top: 2px;
+  padding-top: 4px;
 }
 
 .my-wc-finish-actions button.my-wc-btn {
-  height: 44px !important;
-  min-height: 44px !important;
-  padding: 0 18px !important;
-  border-radius: var(--radius-m, 11px) !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  padding: 0 22px !important;
+  border-radius: 12px !important;
+}
+
+/* ---------- Широкий десктоп: независимый скролл колонок ---------- */
+@media (min-width: 960px) and (min-height: 640px) {
+  body:not(.is-phone) .modal.my-wc-modal-container > .modal-content.my-wc-modal {
+    overflow: hidden !important;
+  }
+
+  body:not(.is-phone) .my-wc-workspace {
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  body:not(.is-phone) .my-wc-col-main,
+  body:not(.is-phone) .my-wc-col-side {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 2px 4px 10px 2px;
+  }
+
+  body:not(.is-phone) .my-wc-plan-host,
+  body:not(.is-phone) .my-wc-sets-host,
+  body:not(.is-phone) .my-wc-builder-card,
+  body:not(.is-phone) .my-wc-sets-section,
+  body:not(.is-phone) .my-wc-groups-list,
+  body:not(.is-phone) .my-wc-logger-card {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
+
+  body:not(.is-phone) .my-wc-free-host {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  body:not(.is-phone) .my-wc-free-grid {
+    flex: 1 1 0;
+    min-height: 0;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  body:not(.is-phone) .my-wc-free-col-pick,
+  body:not(.is-phone) .my-wc-free-col-plan {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 2px 4px 10px 2px;
+  }
+
+  body:not(.is-phone) .my-wc-advisor-host,
+  body:not(.is-phone) .my-wc-catalog-host {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 2px 4px 10px 2px;
+  }
 }
 
 /* ---------- iPadOS / Mobile (тач + клавиатура/трекпад) ---------- */
+body.is-tablet .modal-container:has(> .modal.my-wc-modal-container) {
+  padding: max(20px, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) 18px
+    max(20px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) 18px !important;
+}
+
+body.is-tablet .modal.my-wc-modal-container {
+  width: calc(100vw - 36px) !important;
+  max-width: calc(100vw - 36px) !important;
+  height: calc(
+    100dvh - max(20px, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) -
+      max(20px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))
+  ) !important;
+  max-height: calc(
+    100dvh - max(20px, env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) -
+      max(20px, env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))
+  ) !important;
+  padding: 22px 24px 24px !important;
+}
+
 body.is-mobile .modal.my-wc-modal-container,
 body.is-tablet .modal.my-wc-modal-container,
 .is-touch-preview .my-wc-modal {
-  --my-wc-hit: 42px;
+  --my-wc-hit: 46px;
 }
 
 body.is-mobile .my-wc-modal button.my-wc-icon-btn,
 body.is-tablet .my-wc-modal button.my-wc-icon-btn,
 .is-touch-preview .my-wc-modal button.my-wc-icon-btn {
-  width: 38px !important;
-  min-width: 38px !important;
-  height: 38px !important;
-  min-height: 38px !important;
+  width: 40px !important;
+  min-width: 40px !important;
+  height: 40px !important;
+  min-height: 40px !important;
 }
 
 body.is-mobile .my-wc-modal button.my-wc-icon-btn.my-wc-icon-btn-sm,
@@ -2757,9 +2940,9 @@ body.is-tablet .my-wc-modal button.my-wc-icon-btn.my-wc-icon-btn-sm,
 body.is-mobile .my-wc-modal button.my-wc-mode-btn,
 body.is-tablet .my-wc-modal button.my-wc-mode-btn,
 .is-touch-preview .my-wc-modal button.my-wc-mode-btn {
-  height: 34px !important;
-  min-height: 34px !important;
-  padding: 0 12px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 16px !important;
 }
 
 body.is-mobile .my-wc-modal button.my-wc-preset-btn,
@@ -2774,9 +2957,9 @@ body.is-tablet .my-wc-modal button.my-wc-free-chip,
 body.is-mobile .my-wc-modal button.my-wc-tier-chip,
 body.is-tablet .my-wc-modal button.my-wc-tier-chip,
 .is-touch-preview .my-wc-modal button.my-wc-tier-chip {
-  height: 36px !important;
-  min-height: 36px !important;
-  padding: 0 13px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
 }
 
 body.is-mobile .my-wc-modal button.my-wc-edit-done-btn,
@@ -2784,35 +2967,35 @@ body.is-tablet .my-wc-modal button.my-wc-edit-done-btn,
 .is-touch-preview .my-wc-modal button.my-wc-edit-done-btn {
   height: 34px !important;
   min-height: 34px !important;
-  padding: 0 12px !important;
+  padding: 0 13px !important;
 }
 
 body.is-mobile .my-wc-more-ex-select,
 body.is-tablet .my-wc-more-ex-select,
 .is-touch-preview .my-wc-more-ex-select {
-  height: 36px !important;
-  min-height: 36px !important;
+  height: 40px !important;
+  min-height: 40px !important;
 }
 
 body.is-mobile .my-wc-modal button.my-wc-btn,
 body.is-tablet .my-wc-modal button.my-wc-btn,
 .is-touch-preview .my-wc-modal button.my-wc-btn {
-  height: 38px !important;
-  min-height: 38px !important;
+  height: 40px !important;
+  min-height: 40px !important;
 }
 
 body.is-mobile .my-wc-modal button.my-wc-btn.my-wc-btn-compact,
 body.is-tablet .my-wc-modal button.my-wc-btn.my-wc-btn-compact,
 .is-touch-preview .my-wc-modal button.my-wc-btn.my-wc-btn-compact {
-  height: 34px !important;
-  min-height: 34px !important;
+  height: 36px !important;
+  min-height: 36px !important;
 }
 
 body.is-mobile .my-wc-modal button.my-wc-primary-btn,
 body.is-tablet .my-wc-modal button.my-wc-primary-btn,
 .is-touch-preview .my-wc-modal button.my-wc-primary-btn {
-  height: 46px !important;
-  min-height: 46px !important;
+  height: 52px !important;
+  min-height: 52px !important;
 }
 
 body.is-mobile .my-wc-field-input,
@@ -2824,36 +3007,63 @@ body.is-tablet .my-wc-plan-item-select,
 body.is-mobile .my-wc-modal button.my-wc-mini-step-btn,
 body.is-tablet .my-wc-modal button.my-wc-mini-step-btn,
 .is-touch-preview .my-wc-modal button.my-wc-mini-step-btn {
-  height: 36px !important;
-  min-height: 36px !important;
+  height: 38px !important;
+  min-height: 38px !important;
 }
 
 body.is-mobile .my-wc-modal button.my-wc-mini-step-btn,
 body.is-tablet .my-wc-modal button.my-wc-mini-step-btn,
 .is-touch-preview .my-wc-modal button.my-wc-mini-step-btn {
-  width: 30px !important;
-  min-width: 30px !important;
+  width: 32px !important;
+  min-width: 32px !important;
 }
 
 body.is-mobile .my-wc-modal button.my-wc-step-btn,
 body.is-tablet .my-wc-modal button.my-wc-step-btn,
 .is-touch-preview .my-wc-modal button.my-wc-step-btn {
-  min-width: 46px !important;
+  min-width: 50px !important;
 }
 
 body.is-mobile .my-wc-set-pill,
 body.is-tablet .my-wc-set-pill,
 .is-touch-preview .my-wc-set-pill {
-  height: 34px;
+  height: 36px;
 }
 
 body.is-mobile .my-wc-modal button.my-wc-set-del,
 body.is-tablet .my-wc-modal button.my-wc-set-del,
 .is-touch-preview .my-wc-modal button.my-wc-set-del {
-  width: 26px !important;
-  min-width: 26px !important;
-  height: 26px !important;
-  min-height: 26px !important;
+  width: 28px !important;
+  min-width: 28px !important;
+  height: 28px !important;
+  min-height: 28px !important;
+}
+
+/* ---------- Средние окна ---------- */
+@media (max-width: 1200px) {
+  .modal.my-wc-modal-container {
+    --my-wc-gap: 18px;
+    padding: 20px 24px 22px !important;
+  }
+
+  .my-wc-workspace,
+  .my-wc-free-grid,
+  .my-wc-advisor-grid {
+    gap: 18px 20px;
+  }
+
+  .my-wc-timer-card,
+  .my-wc-logger-card,
+  .my-wc-builder-card,
+  .my-wc-sets-section,
+  .my-wc-free-picker-card,
+  .my-wc-free-proposal-card,
+  .my-wc-free-plan-card,
+  .my-wc-advisor-summary-card,
+  .my-wc-advisor-plan-card,
+  .my-wc-catalog-host .my-wc-set-card {
+    padding: 18px 20px;
+  }
 }
 
 /* ---------- Узкие экраны ---------- */
@@ -2871,6 +3081,10 @@ body.is-tablet .my-wc-modal button.my-wc-set-del,
 }
 
 @media (max-width: 640px) {
+  .modal-container:has(> .modal.my-wc-modal-container) {
+    padding: 0 !important;
+  }
+
   .modal.my-wc-modal-container {
     width: 100vw !important;
     max-width: 100vw !important;
@@ -2974,10 +3188,13 @@ body.is-phone .my-wc-modal {
 }
 
 body.is-phone .my-wc-workspace,
+body.is-phone .my-wc-free-host,
 body.is-phone .my-wc-free-grid,
 body.is-phone .my-wc-free-col-pick,
 body.is-phone .my-wc-free-col-plan,
+body.is-phone .my-wc-advisor-host,
 body.is-phone .my-wc-advisor-grid,
+body.is-phone .my-wc-catalog-host,
 body.is-phone .my-wc-col-main,
 body.is-phone .my-wc-col-side,
 body.is-phone .my-wc-logger-host,
