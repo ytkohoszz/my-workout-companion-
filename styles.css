@@ -3250,7 +3250,7 @@ body.is-phone .my-wc-header-actions button.my-wc-btn {
 
 body.is-phone .my-wc-timer-controls.is-segmented {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   width: 100%;
 }
 
@@ -3258,10 +3258,231 @@ body.is-phone .my-wc-modal .my-wc-timer-controls.is-segmented button.my-wc-prese
   width: 100%;
   height: 38px !important;
   min-height: 38px !important;
+  padding: 0 6px !important;
 }
 
 body.is-phone .my-wc-steppers-grid {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- Разминка и перерывы между сериями (5–10 мин) ---------- */
+.my-wc-plan-caution.is-hidden {
+  display: none !important;
+}
+
+.my-wc-start-timing-note {
+  font-size: 0.78rem;
+  font-weight: var(--font-semi-medium, 500);
+  color: var(--text-faint);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  margin-top: -6px;
+}
+
+.my-wc-timing-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-m, 12px);
+  -electron-corner-smoothing: var(--corner-smoothing, 60%);
+  background: var(--wc-well-bg);
+  box-shadow: var(--shadow-input, 0 0 0 0.5px var(--wc-border));
+}
+
+.my-wc-timing-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--icon-color, var(--text-muted));
+}
+
+.my-wc-timing-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.8;
+}
+
+.my-wc-timing-ico svg.svg-icon,
+.my-wc-timing-ico svg.lucide {
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  min-height: 14px !important;
+}
+
+.my-wc-timing-label {
+  font-size: 0.8rem;
+  font-weight: var(--font-semi-medium, 500);
+  white-space: nowrap;
+}
+
+.my-wc-pause-seg {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+}
+
+.my-wc-modal .my-wc-pause-seg button.my-wc-mini-seg-btn {
+  padding: 0 10px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.my-wc-timing-total {
+  font-size: 0.82rem;
+  font-weight: var(--font-semibold, 600);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-base-100, var(--text-normal));
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.my-wc-warmup-row .my-wc-warmup-idx {
+  color: color-mix(in oklab, var(--color-orange, #e5a158) 88%, var(--text-normal));
+  background: color-mix(in oklab, var(--color-orange, #e5a158) 12%, transparent);
+}
+
+.my-wc-warmup-row .my-wc-warmup-idx svg.svg-icon,
+.my-wc-warmup-row .my-wc-warmup-idx svg.lucide {
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  min-height: 15px !important;
+}
+
+.my-wc-warmup-row.is-running {
+  background: color-mix(in oklab, var(--color-orange, #e5a158) 8%, var(--wc-well-bg));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-orange, #e5a158) 45%, transparent);
+}
+
+.my-wc-warmup-row.is-done .my-wc-warmup-idx {
+  color: var(--color-green, #4aab80);
+  background: color-mix(in oklab, var(--color-green, #4aab80) 14%, transparent);
+}
+
+.my-wc-warmup-editor-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+
+.my-wc-warmup-stepper-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.my-wc-warmup-min-input {
+  width: 52px !important;
+  min-width: 52px !important;
+  flex: 0 0 52px !important;
+}
+
+.my-wc-warmup-stage-card {
+  gap: 16px;
+}
+
+.my-wc-warmup-stage-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.my-wc-warmup-ico {
+  color: color-mix(in oklab, var(--color-orange, #e5a158) 88%, var(--text-normal));
+}
+
+.my-wc-warmup-stage-sub {
+  font-size: 0.85rem;
+  font-weight: var(--font-semi-medium, 500);
+  color: var(--icon-color, var(--text-muted));
+  line-height: 1.4;
+}
+
+.my-wc-warmup-running-note {
+  padding: 12px 15px;
+  border-radius: var(--radius-m, 12px);
+  -electron-corner-smoothing: var(--corner-smoothing, 60%);
+  background: color-mix(in oklab, var(--color-orange, #e5a158) 10%, var(--wc-well-bg));
+  box-shadow: inset 0 0 0 0.5px color-mix(in oklab, var(--color-orange, #e5a158) 38%, transparent);
+  font-size: 0.83rem;
+  font-weight: var(--font-semi-medium, 500);
+  color: color-mix(in oklab, var(--color-orange, #e5a158) 86%, var(--text-normal));
+  line-height: 1.4;
+}
+
+.my-wc-warmup-presets-row {
+  display: flex;
+  align-items: center;
+}
+
+.my-wc-warmup-stage-seg {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+}
+
+.my-wc-modal .my-wc-warmup-stage-seg button.my-wc-mini-seg-btn {
+  width: 100%;
+  height: 36px !important;
+  min-height: 36px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.my-wc-warmup-stage-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.my-wc-modal .my-wc-timer-controls.is-segmented button.my-wc-preset-btn.is-transition-preset {
+  color: color-mix(in oklab, var(--color-orange, #e5a158) 78%, var(--text-muted)) !important;
+}
+
+.my-wc-modal .my-wc-timer-controls.is-segmented button.my-wc-preset-btn.is-transition-preset:hover {
+  color: color-mix(in oklab, var(--color-orange, #e5a158) 90%, var(--text-normal)) !important;
+}
+
+body.is-mobile .my-wc-modal button.my-wc-mini-seg-btn,
+body.is-tablet .my-wc-modal button.my-wc-mini-seg-btn,
+.is-touch-preview .my-wc-modal button.my-wc-mini-seg-btn {
+  height: 36px !important;
+  min-height: 36px !important;
+}
+
+@media (max-width: 640px) {
+  .my-wc-timing-bar {
+    gap: 8px;
+  }
+
+  .my-wc-pause-seg {
+    order: 3;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .my-wc-modal .my-wc-pause-seg button.my-wc-mini-seg-btn {
+    width: 100%;
+    padding: 0 4px !important;
+  }
+}
+
+body.is-phone .my-wc-pause-seg {
+  order: 3;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: 100%;
+}
+
+body.is-phone .my-wc-modal .my-wc-pause-seg button.my-wc-mini-seg-btn {
+  width: 100%;
+  padding: 0 4px !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
