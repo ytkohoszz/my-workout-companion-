@@ -3493,3 +3493,453 @@ body.is-phone .my-wc-modal .my-wc-pause-seg button.my-wc-mini-seg-btn {
     transition: none !important;
   }
 }
+
+/* ============================================================
+   Themed UI Override (visual-only)
+   ============================================================ */
+
+/* 1. Root tokens & modal container */
+.modal.my-wc-modal-container,
+.my-wc-modal,
+.my-wc-settings {
+  color-scheme: dark;
+  --background-primary: #1f1f23;
+  --background-secondary: #18181b;
+  --background-modifier-hover: rgba(145, 71, 255, 0.14);
+  --background-modifier-active-hover: rgba(145, 71, 255, 0.24);
+  --background-modifier-border: #2c2c34;
+  --interactive-normal: #26262c;
+  --interactive-hover: #35353e;
+  --interactive-accent: #9147ff;
+  --text-normal: #efeff1;
+  --text-muted: #adadb8;
+  --text-faint: #7a7a85;
+  --icon-color: #adadb8;
+  --control-icon-color: #adadb8;
+  --control-icon-background: #2f2f35;
+  --tab-sidebar-container-bg: #121215;
+  --color-base-100: #ffffff;
+  --text-on-accent: #ffffff;
+  --text-accent: #bf94ff;
+  --color-accent-1: #bf94ff;
+  --color-accent-3: rgba(145, 71, 255, 0.55);
+  --color-accent-4: rgba(145, 71, 255, 0.2);
+  --color-green: #00db84;
+  --color-orange: #c084fc;
+  --color-red: #ff4f5e;
+  --wc-accent-1: #bf94ff;
+  --wc-accent-3: rgba(145, 71, 255, 0.55);
+  --wc-accent-4: rgba(145, 71, 255, 0.2);
+  --wc-island-bg: #18181b;
+  --wc-well-bg: #1f1f23;
+  --wc-border: #2a2a32;
+  --wc-border-strong: #32323c;
+  --trans-faint-05: rgba(255, 255, 255, 0.035);
+  --trans-faint-12: rgba(255, 255, 255, 0.06);
+  --trans-faint-15: rgba(255, 255, 255, 0.08);
+  --trans-faint-20: rgba(255, 255, 255, 0.1);
+  --trans-faint-25: rgba(255, 255, 255, 0.13);
+  --trans-faint-30: rgba(255, 255, 255, 0.16);
+  --glass-base-l: none;
+  --glass-base-m: none;
+  --glass-base: none;
+  --shadow-setting-items: none;
+  --shadow-input: none;
+  --shadow-input-active: none;
+  --shadow-button: none;
+  --corner-smoothing: 0%;
+  font-family: "Roobert", "Inter", var(--font-interface, -apple-system, BlinkMacSystemFont, sans-serif);
+  color: var(--text-normal);
+}
+
+.modal.my-wc-modal-container {
+  background-color: #0e0e10 !important;
+  background-image:
+    radial-gradient(ellipse 75% 32% at 18% 0%, rgba(145, 71, 255, 0.16) 0%, rgba(145, 71, 255, 0.03) 50%, rgba(14, 14, 16, 0) 80%),
+    radial-gradient(ellipse 50% 26% at 86% 6%, rgba(191, 148, 255, 0.08) 0%, rgba(14, 14, 16, 0) 72%),
+    linear-gradient(180deg, #131317 0%, #0e0e10 220px, #0e0e10 100%) !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 0 1px #2b2b33,
+    0 24px 64px rgba(0, 0, 0, 0.65) !important;
+}
+
+body:not(.is-phone) .modal.my-wc-modal-container {
+  border-radius: 8px !important;
+}
+
+.modal.my-wc-modal-container > .modal-close-button {
+  border-radius: 4px;
+  color: #adadb8;
+}
+
+.modal.my-wc-modal-container > .modal-close-button:hover {
+  background: #2f2f35;
+  color: #ffffff;
+}
+
+.my-wc-modal button,
+.my-wc-settings button,
+.my-wc-modal input[type="text"],
+.my-wc-modal input[type="number"],
+.my-wc-modal select.dropdown,
+.my-wc-settings input[type="text"],
+.my-wc-settings select.dropdown {
+  font-family: inherit;
+}
+
+/* 2. Mode navigation & header */
+.my-wc-mode-seg {
+  border-radius: 6px;
+  background: #18181b;
+  box-shadow: 0 0 0 1px #2b2b33;
+}
+
+.my-wc-modal button.my-wc-mode-btn {
+  border-radius: 4px !important;
+  color: #adadb8 !important;
+  font-weight: 600 !important;
+}
+
+.my-wc-modal button.my-wc-mode-btn:hover {
+  background: rgba(145, 71, 255, 0.12) !important;
+  color: #efeff1 !important;
+}
+
+.my-wc-modal button.my-wc-mode-btn.is-active {
+  background: rgba(145, 71, 255, 0.18) !important;
+  color: #bf94ff !important;
+  font-weight: 700 !important;
+  box-shadow: inset 0 -2.5px 0 #9147ff !important;
+}
+
+.my-wc-tab-live-dot {
+  background: #eb0400;
+  box-shadow: 0 0 6px rgba(235, 4, 0, 0.78);
+}
+
+.my-wc-header {
+  border-bottom-color: #26262e;
+}
+
+.my-wc-title {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.my-wc-title-ico {
+  color: #bf94ff;
+}
+
+/* 3. Primary cards & nested panels */
+.my-wc-timer-card,
+.my-wc-builder-card,
+.my-wc-logger-card,
+.my-wc-sets-section,
+.my-wc-empty-box,
+.my-wc-set-card,
+.my-wc-advisor-summary-card,
+.my-wc-advisor-plan-card,
+.my-wc-free-picker-card,
+.my-wc-free-proposal-card,
+.my-wc-free-plan-card,
+.my-wc-finish-card {
+  border-radius: 6px;
+  background: #18181b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 0 0 1px #2a2a32,
+    0 8px 24px rgba(0, 0, 0, 0.38);
+}
+
+.my-wc-series-row,
+.my-wc-stepper-box,
+.my-wc-group-row,
+.my-wc-prev-ref,
+.my-wc-inline-drawer,
+.my-wc-set-ex-row,
+.my-wc-start-kpi,
+.my-wc-finish-kpi,
+.my-wc-timing-bar,
+.my-wc-proposal-metric,
+.my-wc-proposal-explain,
+.my-wc-proposal-editor,
+.my-wc-cat-audit-bar {
+  border-radius: 6px;
+  background: #1f1f23;
+  box-shadow: 0 0 0 1px #2e2e37;
+}
+
+.my-wc-series-row:hover {
+  background: #24242a;
+}
+
+.my-wc-series-row.is-selected {
+  background: #231e30;
+  box-shadow:
+    inset 3px 0 0 #9147ff,
+    0 0 0 1px rgba(145, 71, 255, 0.5);
+}
+
+.my-wc-warmup-row.is-running {
+  background: #262033;
+  box-shadow:
+    inset 3px 0 0 #bf94ff,
+    0 0 0 1px rgba(191, 148, 255, 0.52);
+}
+
+.my-wc-series-idx {
+  border-radius: 4px;
+  background: #292932;
+  color: #adadb8;
+}
+
+.my-wc-series-row.is-selected .my-wc-series-idx {
+  background: #9147ff;
+  color: #ffffff;
+}
+
+.my-wc-series-row.is-done .my-wc-series-idx,
+.my-wc-warmup-row.is-done .my-wc-warmup-idx {
+  background: rgba(0, 219, 132, 0.16);
+  color: #00db84;
+}
+
+.my-wc-series-dot {
+  border-radius: 2px;
+  background: #2f2f38;
+}
+
+.my-wc-series-dot.is-filled {
+  background: #9147ff;
+}
+
+.my-wc-series-row.is-done .my-wc-series-dot.is-filled {
+  background: #00db84;
+}
+
+/* 4. Buttons, segmented controls & inputs */
+.my-wc-modal button.my-wc-primary-btn,
+.my-wc-modal button.mod-cta.my-wc-btn,
+.my-wc-settings button.mod-cta.my-wc-btn {
+  border-radius: 4px !important;
+  background: #9147ff !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 12px rgba(145, 71, 255, 0.38) !important;
+}
+
+.my-wc-modal button.my-wc-primary-btn:hover,
+.my-wc-modal button.mod-cta.my-wc-btn:hover,
+.my-wc-settings button.mod-cta.my-wc-btn:hover {
+  background: #772ce8 !important;
+  filter: none;
+  box-shadow: 0 4px 18px rgba(145, 71, 255, 0.5) !important;
+}
+
+.my-wc-submit-rest {
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.my-wc-modal button.my-wc-btn,
+.my-wc-settings button.my-wc-btn,
+.my-wc-modal button.my-wc-step-btn,
+.my-wc-modal button.my-wc-quick-ex-btn,
+.my-wc-modal button.my-wc-free-chip,
+.my-wc-modal button.my-wc-tier-chip,
+.my-wc-modal button.my-wc-diff-btn,
+.my-wc-modal button.my-wc-mini-step-btn,
+.my-wc-modal button.my-wc-flag-chip,
+.my-wc-modal button.my-wc-muscle-chip,
+.my-wc-settings button.my-wc-muscle-chip,
+.my-wc-modal button.my-wc-edit-done-btn,
+.my-wc-modal button.my-wc-free-empty-start-btn {
+  border-radius: 4px !important;
+}
+
+.my-wc-modal button.my-wc-btn,
+.my-wc-settings button.my-wc-btn,
+.my-wc-modal button.my-wc-step-btn {
+  background: #2f2f35 !important;
+  color: #efeff1 !important;
+  box-shadow: none !important;
+}
+
+.my-wc-modal button.my-wc-btn:hover,
+.my-wc-settings button.my-wc-btn:hover,
+.my-wc-modal button.my-wc-step-btn:hover {
+  background: #3d3d46 !important;
+  color: #ffffff !important;
+}
+
+.my-wc-modal button.my-wc-btn.is-subtle-cta,
+.my-wc-modal button.my-wc-btn.is-active,
+.my-wc-settings button.my-wc-btn.is-subtle-cta,
+.my-wc-settings button.my-wc-btn.is-active,
+.my-wc-modal button.my-wc-free-chip.is-active,
+.my-wc-modal button.my-wc-tier-chip.is-active,
+.my-wc-modal button.my-wc-diff-btn.is-active,
+.my-wc-modal button.my-wc-flag-chip.is-active,
+.my-wc-modal button.my-wc-muscle-chip.is-primary,
+.my-wc-settings button.my-wc-muscle-chip.is-primary {
+  background: rgba(145, 71, 255, 0.22) !important;
+  color: #bf94ff !important;
+  box-shadow: inset 0 0 0 1px #9147ff !important;
+}
+
+.my-wc-modal button.my-wc-icon-btn,
+.my-wc-settings button.my-wc-icon-btn {
+  border-radius: 4px !important;
+}
+
+.my-wc-modal button.my-wc-icon-btn:hover,
+.my-wc-settings button.my-wc-icon-btn:hover {
+  background: #2f2f35 !important;
+  color: #ffffff !important;
+}
+
+.my-wc-modal button.my-wc-icon-btn.is-active,
+.my-wc-settings button.my-wc-icon-btn.is-active {
+  background: rgba(145, 71, 255, 0.22) !important;
+  color: #bf94ff !important;
+}
+
+.my-wc-timer-controls.is-segmented,
+.my-wc-mini-seg {
+  border-radius: 6px;
+  background: #121215;
+  box-shadow: 0 0 0 1px #2a2a32;
+}
+
+.my-wc-modal button.my-wc-preset-btn,
+.my-wc-modal button.my-wc-mini-seg-btn {
+  border-radius: 4px !important;
+  color: #adadb8 !important;
+}
+
+.my-wc-modal button.my-wc-preset-btn:hover,
+.my-wc-modal button.my-wc-mini-seg-btn:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #efeff1 !important;
+}
+
+.my-wc-modal .my-wc-timer-controls.is-segmented button.my-wc-preset-btn.is-active,
+.my-wc-modal button.my-wc-mini-seg-btn.is-active {
+  background: #9147ff !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+.my-wc-modal input[type="text"],
+.my-wc-modal input[type="number"],
+.my-wc-modal select.dropdown,
+.my-wc-settings input[type="text"],
+.my-wc-settings select.dropdown {
+  border-radius: 4px !important;
+  background-color: #121215 !important;
+  color: #efeff1 !important;
+  box-shadow: inset 0 0 0 1px #35353f !important;
+}
+
+.my-wc-modal input[type="text"]:hover,
+.my-wc-modal input[type="number"]:hover,
+.my-wc-modal select.dropdown:hover,
+.my-wc-settings input[type="text"]:hover,
+.my-wc-settings select.dropdown:hover {
+  box-shadow: inset 0 0 0 1px #53535f !important;
+}
+
+.my-wc-modal input[type="text"]:focus,
+.my-wc-modal input[type="number"]:focus,
+.my-wc-modal select.dropdown:focus,
+.my-wc-settings input[type="text"]:focus,
+.my-wc-settings select.dropdown:focus {
+  box-shadow: 0 0 0 2px #9147ff !important;
+}
+
+/* 5. Timer, progress bars, badges & pills */
+.my-wc-timer-digits {
+  color: #ffffff;
+}
+
+.my-wc-timer-digits.is-running {
+  color: #bf94ff;
+}
+
+.my-wc-timer-digits.is-done {
+  color: #00db84;
+}
+
+.my-wc-timer-track,
+.my-wc-vol-track {
+  border-radius: 3px;
+  background: #292932;
+}
+
+.my-wc-timer-fill {
+  border-radius: 3px;
+  background: linear-gradient(90deg, #772ce8 0%, #bf94ff 100%);
+  box-shadow: 0 0 10px rgba(145, 71, 255, 0.48);
+}
+
+.my-wc-vol-fill {
+  border-radius: 3px;
+  background: #6f5a96;
+}
+
+.my-wc-vol-fill.is-optimal {
+  background: linear-gradient(90deg, #772ce8 0%, #a970ff 100%);
+  box-shadow: 0 0 8px rgba(145, 71, 255, 0.34);
+}
+
+.my-wc-set-pill {
+  border-radius: 4px;
+  background: #26262c;
+  box-shadow: inset 0 0 0 1px #35353f;
+}
+
+.my-wc-set-pill.is-record {
+  background: rgba(145, 71, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(191, 148, 255, 0.52);
+}
+
+.my-wc-set-pill.is-record .my-wc-set-val,
+.my-wc-set-pr-ico,
+.my-wc-prev-pr,
+.my-wc-finish-records-head {
+  color: #d4b8ff;
+}
+
+.my-wc-finish-records {
+  border-radius: 6px;
+  background: rgba(145, 71, 255, 0.14);
+  box-shadow:
+    inset 3px 0 0 #9147ff,
+    0 0 0 1px rgba(145, 71, 255, 0.36);
+}
+
+.my-wc-warmup-running-note,
+.my-wc-plan-caution {
+  border-radius: 6px;
+  background: rgba(145, 71, 255, 0.14);
+  box-shadow:
+    inset 3px 0 0 #bf94ff,
+    0 0 0 1px rgba(145, 71, 255, 0.34);
+  color: #e2ceff;
+}
+
+.my-wc-context-pill,
+.my-wc-muscle-badge,
+.my-wc-series-sets-pill,
+.my-wc-logger-context-pill,
+.my-wc-strategy-badge {
+  border-radius: 4px;
+}
+
+.my-wc-proposal-empty-ico {
+  border-radius: 6px;
+}
